@@ -34,7 +34,7 @@ Before declaring any 3D combat or animation task complete:
 4. Briefly summarize the exact timings, `AnimationTree` parameters, easing curves, and juice effects added.
 
 ## 5. Git & GitHub Release Workflow
-- Repository: private GitHub repo `poop-may-cry-5` (`origin`, branch `main`).
+- Repository: public GitHub repo `poop-may-cry-5` (`origin`, branch `main`).
 - After every verified code/asset update, stage changes, commit with a concise descriptive message, and push to `origin main`.
 - Do NOT commit `game/.godot/` or `builds/` (ignored via `.gitignore`).
 - Whenever `builds/windows/PoopMayCry5.exe` and/or `builds/android/PoopMayCry5.apk` are freshly exported and verified, publish them as assets on a GitHub Release (`gh release create <semver-tag> builds/windows/PoopMayCry5.exe builds/android/PoopMayCry5.apk --title "POOP MAY CRY 5 — <semver-tag>" --notes "..."`, incrementing the tag for each release).

@@ -17,20 +17,20 @@ var expedition_total_mobs: int = 42
 var camp_count: int = 6
 var boss_active: bool = false
 var spawned_mob_count: int = 0
-const TARGET_SIMULTANEOUS_MOBS: int = 8
+const TARGET_SIMULTANEOUS_MOBS: int = 20
 const BOSS_CYCLE: Array[String] = ["boss_warden", "boss_matriarch", "boss_archtoilet"]
 
 const WAVE_CONFIGS: Array[Dictionary] = [
-	{"title": "FALA 1/10 — Przebudzenie Szamba", "spawns": ["butcher", "butcher", "spitter"]},
-	{"title": "FALA 2/10 — Skrytobójcy i Muchy", "spawns": ["assassin", "assassin", "fly_swarm", "butcher"]},
-	{"title": "FALA 3/10 — Bastion Tarczowników", "spawns": ["shieldbearer", "bomber", "spitter", "whip_horror"]},
-	{"title": "FALA 4/10 — BOSS I: STRAŻNIK KANALIZACJI!", "spawns": ["boss_warden", "butcher", "spitter"]},
-	{"title": "FALA 5/10 — Kult Szamba", "spawns": ["necromancer", "shieldbearer", "whip_horror", "assassin"]},
-	{"title": "FALA 6/10 — Tytani i Golemy", "spawns": ["titan", "golem", "bomber", "fly_swarm"]},
-	{"title": "FALA 7/10 — BOSS II: KRÓLOWA ROJU I SZLAMU!", "spawns": ["boss_matriarch", "fly_swarm", "necromancer"]},
-	{"title": "FALA 8/10 — Legion Porcelanowej Grozy", "spawns": ["titan", "shieldbearer", "whip_horror", "assassin", "bomber"]},
-	{"title": "FALA 9/10 — Straż Przednia Tronu", "spawns": ["golem", "golem", "necromancer", "titan"]},
-	{"title": "FALA 10/10 — BOSS III: ARCHI-KIBEL ZAGŁADY!", "spawns": ["boss_archtoilet", "necromancer", "shieldbearer"]},
+	{"title": "FALA 1/10 — Przebudzenie Szamba", "spawns": ["butcher", "butcher", "butcher", "butcher", "spitter", "spitter", "butcher", "spitter"]},
+	{"title": "FALA 2/10 — Skrytobójcy i Muchy", "spawns": ["assassin", "assassin", "assassin", "fly_swarm", "fly_swarm", "fly_swarm", "butcher", "butcher", "assassin"]},
+	{"title": "FALA 3/10 — Bastion Tarczowników", "spawns": ["shieldbearer", "shieldbearer", "bomber", "bomber", "spitter", "spitter", "whip_horror", "whip_horror", "butcher"]},
+	{"title": "FALA 4/10 — BOSS I: STRAŻNIK KANALIZACJI!", "spawns": ["boss_warden", "butcher", "butcher", "spitter", "spitter", "assassin"]},
+	{"title": "FALA 5/10 — Kult Szamba", "spawns": ["necromancer", "necromancer", "shieldbearer", "shieldbearer", "whip_horror", "whip_horror", "assassin", "assassin", "fly_swarm"]},
+	{"title": "FALA 6/10 — Tytani i Golemy", "spawns": ["titan", "titan", "golem", "golem", "bomber", "bomber", "fly_swarm", "fly_swarm", "berserker_flush"]},
+	{"title": "FALA 7/10 — BOSS II: KRÓLOWA ROJU I SZLAMU!", "spawns": ["boss_matriarch", "fly_swarm", "fly_swarm", "fly_swarm", "necromancer", "necromancer"]},
+	{"title": "FALA 8/10 — Legion Porcelanowej Grozy", "spawns": ["titan", "shieldbearer", "shieldbearer", "whip_horror", "whip_horror", "assassin", "assassin", "bomber", "bomber", "mirror_porcelain"]},
+	{"title": "FALA 9/10 — Straż Przednia Tronu", "spawns": ["golem", "golem", "golem", "necromancer", "necromancer", "titan", "titan", "vortex_drain", "berserker_flush"]},
+	{"title": "FALA 10/10 — BOSS III: ARCHI-KIBEL ZAGŁADY!", "spawns": ["boss_archtoilet", "necromancer", "necromancer", "shieldbearer", "shieldbearer", "plunger_lancer"]},
 ]
 
 func setup(arena: Node3D) -> void:
@@ -49,68 +49,98 @@ func start_expedition_map() -> void:
 		arena_ref.call("set_fog_gate_open", false)
 
 	var mult: float = 1.0 + float(maxi(0, PmcState.boss_tier - 1)) * 0.25
-	# Obozowisko I — Posterunek Zwiadowców (6 mobs, Z = +77..+60)
+	var use_nav: bool = (arena_ref != null and arena_ref.has_method("get_safe_nav_point"))
+
+	# Obozowisko I — Posterunek Zwiadowców (15 mobs, Z = +79..+60)
 	var camp1: Array = [
-		["butcher", Vector3(-5.0, 0.0, 77.0)], ["butcher", Vector3(5.0, 0.0, 77.0)],
-		["spitter", Vector3(-9.5, 0.0, 70.5)], ["spitter", Vector3(9.5, 0.0, 70.5)],
-		["plunger_lancer", Vector3(0.0, 0.0, 64.5)], ["assassin", Vector3(-11.0, 0.0, 60.0)],
+		["butcher", Vector3(-4.5, 0.0, 78.0)], ["butcher", Vector3(4.5, 0.0, 78.0)], ["butcher", Vector3(0.0, 0.0, 76.0)],
+		["butcher", Vector3(-7.0, 0.0, 74.0)], ["butcher", Vector3(7.0, 0.0, 74.0)],
+		["spitter", Vector3(-10.5, 0.0, 70.5)], ["spitter", Vector3(10.5, 0.0, 70.5)], ["spitter", Vector3(-6.0, 0.0, 68.0)],
+		["plunger_lancer", Vector3(0.0, 0.0, 64.5)], ["plunger_lancer", Vector3(5.5, 0.0, 66.0)], ["assassin", Vector3(-11.0, 0.0, 60.5)],
+		["assassin", Vector3(11.0, 0.0, 60.5)], ["fly_swarm", Vector3(-4.0, 0.0, 61.5)], ["fly_swarm", Vector3(4.0, 0.0, 61.5)],
+		["bomber", Vector3(0.0, 0.0, 72.5)],
 	]
 	for rec in camp1:
-		var en := _spawn_one(String(rec[0]), rec[1], mult)
+		var rp: Vector3 = rec[1]
+		if use_nav and String(rec[0]) != "fly_swarm": rp = arena_ref.call("get_safe_nav_point", rp)
+		var en := _spawn_one(String(rec[0]), rp, mult)
 		en.camp_id = 1; en.is_aggroed = false; en.aggro_radius = 23.0
 
-	# Obozowisko II — Ruiny Strażnicy (7 mobs, Z = +44.5..+28)
+	# Obozowisko II — Ruiny Strażnicy (18 mobs, Z = +47..+27)
 	var camp2: Array = [
-		["shieldbearer", Vector3(-4.5, 0.0, 44.5)], ["shieldbearer", Vector3(4.5, 0.0, 44.5)],
-		["butcher", Vector3(-14.5, 0.0, 39.0)], ["whip_horror", Vector3(14.5, 0.0, 39.0)],
-		["frost_bidet", Vector3(-9.0, 0.0, 32.0)], ["spitter", Vector3(9.0, 0.0, 41.0)],
-		["assassin", Vector3(0.0, 0.0, 28.0)],
+		["shieldbearer", Vector3(-4.5, 0.0, 45.5)], ["shieldbearer", Vector3(4.5, 0.0, 45.5)], ["shieldbearer", Vector3(0.0, 0.0, 43.0)],
+		["butcher", Vector3(-14.0, 0.0, 39.0)], ["butcher", Vector3(-9.5, 0.0, 42.5)], ["butcher", Vector3(9.5, 0.0, 36.0)],
+		["whip_horror", Vector3(14.0, 0.0, 39.0)], ["whip_horror", Vector3(-6.5, 0.0, 37.0)],
+		["frost_bidet", Vector3(-9.5, 0.0, 31.5)], ["frost_bidet", Vector3(9.5, 0.0, 31.5)],
+		["spitter", Vector3(9.5, 0.0, 42.0)], ["spitter", Vector3(-13.5, 0.0, 44.5)],
+		["assassin", Vector3(0.0, 0.0, 28.5)], ["assassin", Vector3(-5.0, 0.0, 29.0)], ["assassin", Vector3(5.0, 0.0, 29.0)],
+		["bomber", Vector3(0.0, 0.0, 34.5)], ["fly_swarm", Vector3(-12.0, 0.0, 34.0)], ["fly_swarm", Vector3(12.0, 0.0, 34.0)],
 	]
 	for rec in camp2:
-		var en := _spawn_one(String(rec[0]), rec[1], mult)
+		var rp: Vector3 = rec[1]
+		if use_nav and String(rec[0]) != "fly_swarm": rp = arena_ref.call("get_safe_nav_point", rp)
+		var en := _spawn_one(String(rec[0]), rp, mult)
 		en.camp_id = 2; en.is_aggroed = false; en.aggro_radius = 24.0
 
-	# Obozowisko III — Blokada Mostu Popiołów (5 mobs, Z = +12..-3.5)
+	# Obozowisko III — Blokada Mostu Popiołów (13 mobs, Z = +16..-4.5)
 	var camp3: Array = [
-		["shieldbearer", Vector3(-3.2, 0.0, 12.0)], ["shieldbearer", Vector3(3.2, 0.0, 12.0)],
-		["plunger_lancer", Vector3(-4.0, 0.0, 3.0)], ["plunger_lancer", Vector3(4.0, 0.0, 1.0)],
-		["frost_bidet", Vector3(0.0, 0.0, -3.5)],
+		["shieldbearer", Vector3(-3.2, 0.0, 14.5)], ["shieldbearer", Vector3(3.2, 0.0, 14.5)], ["shieldbearer", Vector3(0.0, 0.0, 12.0)],
+		["butcher", Vector3(-4.2, 0.0, 9.5)], ["butcher", Vector3(4.2, 0.0, 9.5)],
+		["plunger_lancer", Vector3(-4.0, 0.0, 5.0)], ["plunger_lancer", Vector3(4.0, 0.0, 5.0)], ["plunger_lancer", Vector3(0.0, 0.0, 6.5)],
+		["frost_bidet", Vector3(-3.0, 0.0, 0.5)], ["frost_bidet", Vector3(3.0, 0.0, 0.5)],
+		["assassin", Vector3(-3.8, 0.0, -3.5)], ["assassin", Vector3(3.8, 0.0, -3.5)], ["bomber", Vector3(0.0, 0.0, -2.0)],
 	]
 	for rec in camp3:
-		var en := _spawn_one(String(rec[0]), rec[1], mult)
+		var rp: Vector3 = rec[1]
+		if use_nav and String(rec[0]) != "fly_swarm": rp = arena_ref.call("get_safe_nav_point", rp)
+		var en := _spawn_one(String(rec[0]), rp, mult)
 		en.camp_id = 3; en.is_aggroed = false; en.aggro_radius = 21.0
 
-	# Obozowisko IV — Cmentarzysko Kultu (8 mobs, Z = -20..-42)
+	# Obozowisko IV — Cmentarzysko Kultu (19 mobs, Z = -16..-43)
 	var camp4: Array = [
-		["vortex_drain", Vector3(0.0, 0.0, -28.0)], ["whip_horror", Vector3(-6.5, 0.0, -25.0)],
-		["mirror_porcelain", Vector3(15.5, 0.0, -24.0)], ["mirror_porcelain", Vector3(-15.5, 0.0, -32.0)],
-		["necromancer", Vector3(-6.0, 0.0, -42.0)], ["necromancer", Vector3(6.0, 0.0, -42.0)],
-		["fly_swarm", Vector3(-15.0, 0.0, -20.0)], ["fly_swarm", Vector3(15.0, 0.0, -36.0)],
+		["vortex_drain", Vector3(0.0, 0.0, -28.0)], ["vortex_drain", Vector3(-8.0, 0.0, -35.0)], ["vortex_drain", Vector3(8.0, 0.0, -35.0)],
+		["whip_horror", Vector3(-6.5, 0.0, -23.5)], ["whip_horror", Vector3(6.5, 0.0, -23.5)], ["whip_horror", Vector3(0.0, 0.0, -20.5)],
+		["mirror_porcelain", Vector3(14.5, 0.0, -24.0)], ["mirror_porcelain", Vector3(-14.5, 0.0, -32.0)], ["mirror_porcelain", Vector3(14.5, 0.0, -36.0)],
+		["necromancer", Vector3(-6.5, 0.0, -42.0)], ["necromancer", Vector3(6.5, 0.0, -42.0)], ["necromancer", Vector3(0.0, 0.0, -40.5)],
+		["fly_swarm", Vector3(-15.0, 0.0, -20.0)], ["fly_swarm", Vector3(15.0, 0.0, -20.0)], ["fly_swarm", Vector3(-15.0, 0.0, -36.0)], ["fly_swarm", Vector3(15.0, 0.0, -36.0)],
+		["butcher", Vector3(-4.5, 0.0, -17.5)], ["butcher", Vector3(4.5, 0.0, -17.5)], ["bomber", Vector3(0.0, 0.0, -32.0)],
 	]
 	for rec in camp4:
-		var en := _spawn_one(String(rec[0]), rec[1], mult)
+		var rp: Vector3 = rec[1]
+		if use_nav and String(rec[0]) != "fly_swarm": rp = arena_ref.call("get_safe_nav_point", rp)
+		var en := _spawn_one(String(rec[0]), rp, mult)
 		en.camp_id = 4; en.is_aggroed = false; en.aggro_radius = 26.0
 
-	# Obozowisko V — Garnizon Maszyn (8 mobs, Z = -61.5..-83.5)
+	# Obozowisko V — Garnizon Maszyn (19 mobs, Z = -55..-83)
 	var camp5: Array = [
-		["berserker_flush", Vector3(-5.5, 0.0, -61.5)], ["berserker_flush", Vector3(5.5, 0.0, -61.5)],
-		["mortar_cistern", Vector3(-14.5, 0.0, -65.0)], ["mortar_cistern", Vector3(14.5, 0.0, -71.0)],
-		["bomber", Vector3(-13.5, 0.0, -73.0)], ["bomber", Vector3(13.5, 0.0, -63.0)],
-		["titan", Vector3(0.0, 0.0, -71.0)], ["shieldbearer", Vector3(0.0, 0.0, -83.5)],
+		["berserker_flush", Vector3(-5.5, 0.0, -59.5)], ["berserker_flush", Vector3(5.5, 0.0, -59.5)], ["berserker_flush", Vector3(0.0, 0.0, -56.5)],
+		["berserker_flush", Vector3(-9.5, 0.0, -64.5)], ["berserker_flush", Vector3(9.5, 0.0, -64.5)],
+		["mortar_cistern", Vector3(-14.0, 0.0, -65.0)], ["mortar_cistern", Vector3(14.0, 0.0, -71.0)], ["mortar_cistern", Vector3(-14.0, 0.0, -76.5)],
+		["bomber", Vector3(-12.5, 0.0, -72.5)], ["bomber", Vector3(12.5, 0.0, -63.0)], ["bomber", Vector3(-6.0, 0.0, -74.5)], ["bomber", Vector3(6.0, 0.0, -74.5)],
+		["titan", Vector3(0.0, 0.0, -69.5)], ["titan", Vector3(-8.5, 0.0, -80.0)], ["titan", Vector3(8.5, 0.0, -80.0)],
+		["shieldbearer", Vector3(0.0, 0.0, -82.5)], ["shieldbearer", Vector3(-4.5, 0.0, -66.0)], ["shieldbearer", Vector3(4.5, 0.0, -66.0)],
+		["plunger_lancer", Vector3(0.0, 0.0, -63.0)],
 	]
 	for rec in camp5:
-		var en := _spawn_one(String(rec[0]), rec[1], mult)
+		var rp: Vector3 = rec[1]
+		if use_nav and String(rec[0]) != "fly_swarm": rp = arena_ref.call("get_safe_nav_point", rp)
+		var en := _spawn_one(String(rec[0]), rp, mult)
 		en.camp_id = 5; en.is_aggroed = false; en.aggro_radius = 25.0
 
-	# Obozowisko VI — Bastion Przedtronowy (8 elite mobs, Z = -96..-122)
+	# Obozowisko VI — Bastion Przedtronowy (19 elite mobs, Z = -94..-123)
 	var camp6: Array = [
-		["titan", Vector3(-5.5, 0.0, -96.0)], ["golem", Vector3(5.5, 0.0, -96.0)],
-		["berserker_flush", Vector3(-10.0, 0.0, -108.0)], ["mirror_porcelain", Vector3(10.0, 0.0, -108.0)],
-		["shieldbearer", Vector3(-4.5, 0.0, -114.0)], ["golem", Vector3(4.5, 0.0, -114.0)],
-		["vortex_drain", Vector3(-5.0, 0.0, -122.0)], ["necromancer", Vector3(5.0, 0.0, -122.0)],
+		["titan", Vector3(-5.5, 0.0, -96.0)], ["golem", Vector3(5.5, 0.0, -96.0)], ["titan", Vector3(0.0, 0.0, -99.5)],
+		["berserker_flush", Vector3(-10.5, 0.0, -104.0)], ["berserker_flush", Vector3(10.5, 0.0, -104.0)], ["berserker_flush", Vector3(-6.0, 0.0, -109.0)],
+		["mirror_porcelain", Vector3(10.0, 0.0, -109.5)], ["mirror_porcelain", Vector3(-10.0, 0.0, -112.5)], ["mirror_porcelain", Vector3(6.0, 0.0, -108.0)],
+		["shieldbearer", Vector3(-4.5, 0.0, -114.5)], ["shieldbearer", Vector3(4.5, 0.0, -114.5)], ["golem", Vector3(0.0, 0.0, -113.0)],
+		["golem", Vector3(-9.5, 0.0, -118.5)], ["golem", Vector3(9.5, 0.0, -118.5)],
+		["vortex_drain", Vector3(-5.0, 0.0, -122.0)], ["vortex_drain", Vector3(5.0, 0.0, -122.0)],
+		["necromancer", Vector3(-11.0, 0.0, -122.0)], ["necromancer", Vector3(11.0, 0.0, -122.0)], ["necromancer", Vector3(0.0, 0.0, -121.5)],
 	]
 	for rec in camp6:
-		var en := _spawn_one(String(rec[0]), rec[1], mult)
+		var rp: Vector3 = rec[1]
+		if use_nav and String(rec[0]) != "fly_swarm": rp = arena_ref.call("get_safe_nav_point", rp)
+		var en := _spawn_one(String(rec[0]), rp, mult)
 		en.camp_id = 6; en.is_aggroed = false; en.aggro_radius = 25.0
 
 	expedition_total_mobs = camp1.size() + camp2.size() + camp3.size() + camp4.size() + camp5.size() + camp6.size()

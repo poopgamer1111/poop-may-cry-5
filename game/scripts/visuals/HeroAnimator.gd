@@ -351,10 +351,13 @@ const TRACKS: Dictionary = {
 		{"t": 1.00, "ease": "out", "pz": -0.02, "sp": Vector3(-12, -16, 0), "sr": Vector3(14, -12, 22), "er": Vector3(28, 0, 0), "sl": Vector3(18, 12, -20), "hl": Vector3(24, 6, -8), "kl": Vector3(-34, 0, 0), "hr": Vector3(-18, -6, 8), "kr": Vector3(-20, 0, 0)},
 	],
 	"crimson_vortex": [
-		{"t": 0.00, "ease": "in", "pz": 0.04, "pr": Vector3(0, 0, 0), "sp": Vector3(-22, 0, 0), "sr": Vector3(88, 0, 74), "er": Vector3(10, 0, 0), "sl": Vector3(88, 0, -74), "el": Vector3(10, 0, 0), "hl": Vector3(42, 0, -12), "kl": Vector3(-64, 0, 0), "hr": Vector3(-22, 0, 12), "kr": Vector3(-36, 0, 0)},
-		{"t": 0.30, "ease": "snap", "pz": -0.08, "pr": Vector3(0, 240, -6), "sp": Vector3(-28, 0, -4), "sr": Vector3(92, 16, 82), "er": Vector3(6, 0, 0), "sl": Vector3(92, -16, -82), "el": Vector3(6, 0, 0), "hl": Vector3(48, 0, -12), "kl": Vector3(-72, 0, 0), "hr": Vector3(-20, 0, 12), "kr": Vector3(-42, 0, 0)},
-		{"t": 0.66, "ease": "snap", "pz": -0.10, "pr": Vector3(0, 500, 6), "sp": Vector3(-26, 0, 4), "sr": Vector3(92, 16, 82), "er": Vector3(6, 0, 0), "sl": Vector3(92, -16, -82), "el": Vector3(6, 0, 0), "hl": Vector3(46, 0, -12), "kl": Vector3(-70, 0, 0), "hr": Vector3(-20, 0, 12), "kr": Vector3(-40, 0, 0)},
-		{"t": 1.00, "ease": "out", "pz": 0.0, "pr": Vector3(0, 720, 0), "sp": Vector3(-12, -18, 0), "sr": Vector3(-22, -16, 24), "er": Vector3(26, 0, 0), "sl": Vector3(24, 16, -20), "hl": Vector3(24, 6, -8), "kl": Vector3(-32, 0, 0), "hr": Vector3(-18, -6, 8), "kr": Vector3(-20, 0, 0)},
+		# Magic Bow summon (0.00-0.20) -> deep draw & aim (0.20-0.66) -> release recoil (0.68-0.84) -> settle (0.84-1.00)
+		{"t": 0.00, "ease": "in", "pz": 0.06, "sp": Vector3(-8, -28, 0), "ch": Vector3(-4, -18, 0), "hd": Vector3(4, 34, 0), "sl": Vector3(68, 42, -16), "el": Vector3(38, 0, 0), "sr": Vector3(24, -22, 24), "er": Vector3(68, 0, 0), "hl": Vector3(30, 0, -10), "kl": Vector3(-42, 0, 0), "hr": Vector3(-22, 0, 10), "kr": Vector3(-28, 0, 0)},
+		{"t": 0.20, "ease": "out", "pz": 0.04, "sp": Vector3(-10, -48, 0), "ch": Vector3(-4, -28, 0), "hd": Vector3(6, 62, 0), "sl": Vector3(90, 44, -8), "el": Vector3(8, 0, 0), "wl": Vector3(0, 0, 0), "sr": Vector3(86, 22, 28), "er": Vector3(42, 0, 0), "hl": Vector3(38, 0, -10), "kl": Vector3(-50, 0, 0), "hr": Vector3(-28, 0, 10), "kr": Vector3(-32, 0, 0)},
+		{"t": 0.66, "ease": "in", "pz": 0.14, "sp": Vector3(-14, -56, -4), "ch": Vector3(-6, -34, 0), "hd": Vector3(8, 72, 0), "sl": Vector3(92, 48, -6), "el": Vector3(6, 0, 0), "wl": Vector3(0, 0, 0), "sr": Vector3(88, 52, 42), "er": Vector3(114, 0, 0), "hl": Vector3(44, 0, -12), "kl": Vector3(-58, 0, 0), "hr": Vector3(-34, 0, 12), "kr": Vector3(-36, 0, 0)},
+		{"t": 0.74, "ease": "snap", "pz": 0.22, "sp": Vector3(-4, -64, 6), "ch": Vector3(4, -38, 4), "hd": Vector3(4, 78, 0), "sl": Vector3(106, 46, -12), "el": Vector3(14, 0, 0), "sr": Vector3(64, -48, 62), "er": Vector3(24, 0, 0), "hl": Vector3(32, 0, -10), "kl": Vector3(-42, 0, 0), "hr": Vector3(-24, 0, 10), "kr": Vector3(-30, 0, 0)},
+		{"t": 0.88, "ease": "out", "pz": 0.10, "sp": Vector3(-8, -32, 0), "ch": Vector3(-2, -16, 0), "hd": Vector3(4, 40, 0), "sl": Vector3(66, 28, -18), "el": Vector3(32, 0, 0), "sr": Vector3(28, -26, 32), "er": Vector3(42, 0, 0)},
+		{"t": 1.00, "ease": "out", "pz": 0.0, "sp": Vector3(-8, -14, 0), "ch": Vector3(0, 0, 0), "hd": Vector3(0, 12, 0), "sr": Vector3(-18, -12, 22), "er": Vector3(28, 0, 0), "sl": Vector3(22, 12, -20), "el": Vector3(24, 0, 0), "hl": Vector3(20, 6, -8), "kl": Vector3(-28, 0, 0), "hr": Vector3(-16, -6, 8), "kr": Vector3(-18, 0, 0)},
 	],
 	"dimension_rend": [
 		{"t": 0.00, "ease": "in", "pz": 0.08, "sp": Vector3(-26, 42, 0), "hd": Vector3(22, -40, 0), "sr": Vector3(26, 54, 12), "er": Vector3(84, 0, 0), "sl": Vector3(52, 24, -14), "el": Vector3(72, 0, 0), "hl": Vector3(52, 0, -10), "kl": Vector3(-76, 0, 0), "hr": Vector3(-26, 0, 10), "kr": Vector3(-34, 0, 0)},
@@ -382,7 +385,7 @@ const AERIAL_OR_FLIP_TRACKS: Array[String] = [
 ]
 
 const SPIN_TRACKS: Array[String] = [
-	"combo_7", "combo_10", "sword_whirlwind", "crimson_vortex", "dual_4", "dual_5", "ham_4", "dodge_fwd", "dodge_back", "dodge_roll",
+	"combo_7", "combo_10", "sword_whirlwind", "dual_4", "dual_5", "ham_4", "dodge_fwd", "dodge_back", "dodge_roll",
 	"double_jump", "enemy_step", "air_trick", "sword_back_slash", "taunt_s_rank"
 ]
 
@@ -652,6 +655,7 @@ static func apply_pose(rig: Dictionary, anim: String, progress: float, time_acc:
 	kr.rotation_degrees = _lerp_deg(kr.rotation_degrees, kr_rot, w)
 	if ws != null:
 		ws.rotation_degrees = _lerp_deg(ws.rotation_degrees, Vector3(-90, 0, 0) + ws_off, w)
+	SculptedMeshes.update_magic_bow_visual(rig, anim == "crimson_vortex", p)
 
 	# Spring-damper secondary physics for flowing coat flaps & hair/head recoil
 	if not rig.has("_spring"):

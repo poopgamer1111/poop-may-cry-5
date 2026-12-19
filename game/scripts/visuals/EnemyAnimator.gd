@@ -130,10 +130,40 @@ const TRACKS: Dictionary = {
 		[1.0, {"bx": 86, "by": 32, "bz": 22, "lx": -14, "lz": -72, "rx": -24, "rz": 72, "llx": 54, "rlx": -28, "lid": 16, "py": -0.68}],
 	],
 	"windup_delayed_heavy": [
-		[0.0, {"bx": -14, "by": 18, "bz": 0, "rx": 142, "rz": 26, "lx": 84, "lz": -24, "llx": -16, "rlx": -16, "lid": 76, "py": 0.14}],
-		[0.45, {"bx": -26, "by": 28, "bz": 0, "rx": 164, "rz": 18, "lx": 96, "lz": -20, "llx": -22, "rlx": -22, "lid": 90, "py": 0.24}],
-		[0.88, {"bx": -28, "by": 32, "bz": 0, "rx": 168, "rz": 16, "lx": 100, "lz": -18, "llx": -24, "rlx": -24, "lid": 94, "py": 0.26}],
-		[1.0, {"bx": -32, "by": 34, "bz": 0, "rx": 172, "rz": 14, "lx": 108, "lz": -16, "llx": -26, "rlx": -26, "lid": 98, "py": 0.30}],
+		[0.0, {"bx": -8, "by": 10, "bz": 0, "rx": 64, "rz": 42, "lx": 28, "lz": -28, "llx": 16, "rlx": -14, "lid": 48, "py": 0.04, "pz": 0.06}],
+		[0.32, {"bx": -22, "by": 38, "bz": -6, "rx": 136, "rz": 56, "lx": 74, "lz": -30, "llx": -18, "rlx": 16, "lid": 76, "py": 0.16, "pz": 0.16}],
+		[0.64, {"bx": -32, "by": 58, "bz": -10, "rx": 168, "rz": 34, "lx": 108, "lz": -24, "llx": -28, "rlx": 22, "lid": 96, "py": 0.28, "pz": 0.22}],
+		[0.86, {"bx": 14, "by": -14, "bz": 6, "rx": 92, "rz": 6, "lx": 44, "lz": 12, "llx": 26, "rlx": -22, "lid": 46, "py": -0.02, "pz": -0.14}],
+		[1.0, {"bx": 38, "by": -40, "bz": 10, "rx": 28, "rz": -14, "lx": 16, "lz": 22, "llx": 38, "rlx": -34, "lid": 16, "py": -0.14, "pz": -0.28}],
+	],
+	# --- Continuous 1.0s Regular Mob Swings (smooth athletic motion from start to impact, zero static hold!) ---
+	"swing_heavy_1s": [
+		[0.0, {"bx": 4, "by": -8, "bz": 0, "rx": 24, "rz": 26, "lx": 20, "lz": -22, "llx": 10, "rlx": -10, "lid": 42, "pz": 0.02}],
+		[0.30, {"bx": -16, "by": -44, "bz": -8, "rx": -52, "rz": 56, "lx": 48, "lz": -32, "llx": -18, "rlx": 22, "lid": 64, "py": 0.08, "pz": 0.14}],
+		[0.64, {"bx": -26, "by": -68, "bz": -12, "rx": 148, "rz": 62, "lx": 68, "lz": -36, "llx": -28, "rlx": 30, "lid": 88, "py": 0.20, "pz": 0.18}],
+		[0.86, {"bx": 14, "by": 18, "bz": 6, "rx": 108, "rz": 12, "lx": -14, "lz": -28, "llx": 24, "rlx": -22, "lid": 56, "py": 0.02, "pz": -0.12}],
+		[1.0, {"bx": 34, "by": 52, "bz": 10, "rx": 46, "rz": -24, "lx": -34, "lz": -34, "llx": 36, "rlx": -34, "lid": 22, "py": -0.10, "pz": -0.26}],
+	],
+	"swing_sweep_1s": [
+		[0.0, {"bx": 4, "by": 18, "bz": 0, "rx": 36, "rz": 42, "lx": -10, "lz": -24, "llx": 12, "rlx": -12, "lid": 44, "pz": 0.02}],
+		[0.32, {"bx": -10, "by": 54, "bz": -8, "rx": 78, "rz": 76, "lx": -34, "lz": -38, "llx": -22, "rlx": 24, "lid": 68, "py": 0.08, "pz": 0.12}],
+		[0.66, {"bx": -16, "by": 78, "bz": -10, "rx": 92, "rz": 88, "lx": -46, "lz": -44, "llx": -26, "rlx": 26, "lid": 90, "py": 0.16, "pz": 0.16}],
+		[0.88, {"bx": 16, "by": -28, "bz": 6, "rx": 88, "rz": -18, "lx": 22, "lz": -22, "llx": 22, "rlx": -24, "lid": 58, "py": 0.02, "pz": -0.14}],
+		[1.0, {"bx": 26, "by": -72, "bz": 10, "rx": 78, "rz": -62, "lx": 44, "lz": -18, "llx": 32, "rlx": -32, "lid": 26, "py": -0.06, "pz": -0.26}],
+	],
+	"swing_slam_1s": [
+		[0.0, {"bx": -4, "by": 0, "bz": 0, "lx": 44, "lz": -24, "rx": 44, "rz": 24, "llx": -8, "rlx": -8, "lid": 48, "py": 0.02, "pz": 0.02}],
+		[0.32, {"bx": -18, "by": 0, "bz": 0, "lx": 112, "lz": -20, "rx": 112, "rz": 20, "llx": -22, "rlx": -22, "lid": 74, "py": 0.16, "pz": 0.12}],
+		[0.66, {"bx": -32, "by": 0, "bz": 0, "lx": 164, "lz": -14, "rx": 164, "rz": 14, "llx": -32, "rlx": -32, "lid": 98, "py": 0.34, "pz": 0.18}],
+		[0.88, {"bx": 18, "by": 0, "bz": 0, "lx": 76, "lz": -10, "rx": 76, "rz": 10, "llx": 22, "rlx": 22, "lid": 44, "py": -0.02, "pz": -0.14}],
+		[1.0, {"bx": 40, "by": 0, "bz": 0, "lx": 24, "lz": -8, "rx": 24, "rz": 8, "llx": 38, "rlx": 38, "lid": 12, "py": -0.18, "pz": -0.26}],
+	],
+	"swing_thrust_1s": [
+		[0.0, {"bx": 8, "by": -10, "bz": 0, "rx": 24, "rz": 20, "lx": 24, "lz": -20, "llx": 14, "rlx": -12, "lid": 46, "pz": 0.02}],
+		[0.32, {"bx": -6, "by": -38, "bz": -6, "rx": -28, "rz": 34, "lx": 52, "lz": -28, "llx": -24, "rlx": 24, "lid": 66, "py": -0.04, "pz": 0.16}],
+		[0.66, {"bx": 14, "by": -46, "bz": -8, "rx": -44, "rz": 24, "lx": 74, "lz": 18, "llx": -34, "rlx": 32, "lid": 84, "py": -0.10, "pz": 0.22}],
+		[0.88, {"bx": 26, "by": 16, "bz": 4, "rx": 86, "rz": 6, "lx": 44, "lz": 14, "llx": 36, "rlx": -34, "lid": 62, "py": -0.06, "pz": -0.14}],
+		[1.0, {"bx": 34, "by": 34, "bz": 8, "rx": 112, "rz": 0, "lx": -24, "lz": -28, "llx": 46, "rlx": -42, "lid": 28, "py": -0.08, "pz": -0.30}],
 	],
 	"shield_recoil": [
 		[0.0, {"bx": -24, "by": -28, "bz": -14, "lx": 42, "lz": -62, "rx": -18, "rz": 38, "llx": -22, "rlx": 18, "lid": 68, "pz": 0.16}],
@@ -207,10 +237,9 @@ static func apply_pose(rig: Dictionary, anim: String, progress: float, time_acc:
 			p["by"] = float(p.get("by", 0.0)) + sin(time_acc * 48.0) * 3.5
 			p["lid"] = float(p.get("lid", 90.0)) + sin(time_acc * 42.0) * 6.0
 			blend = clampf(delta * 26.0, 0.14, 0.92)
-		elif anim == "windup_delayed_heavy":
-			# Subtle tense weapon tremor while holding cocked attack aloft
-			p["rz"] = float(p.get("rz", 18.0)) + sin(time_acc * 34.0) * 2.5
-			blend = clampf(delta * 16.0, 0.10, 0.85)
+		elif anim == "windup_delayed_heavy" or anim.ends_with("_1s"):
+			# Fluid continuous anticipation-to-strike tracking (zero frozen pause)
+			blend = clampf(delta * 20.0, 0.12, 0.90)
 		elif anim == "death_collapse":
 			blend = clampf(delta * 14.0, 0.08, 0.80)
 		elif anim.begins_with("atk_"):

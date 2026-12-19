@@ -116,8 +116,8 @@ static func get_move_meta(move_id: String) -> Dictionary:
 
 const SKILLS: Dictionary = {
 	"claw_waves": {"id": "claw_waves", "key": "PPM", "name": "Pazury Otchłani", "cd": 2.5, "mult": 2.55, "anim_dur": 0.34, "release_at": 0.12, "cost": 0, "starter": true, "desc": "Startowy skill pod PPM: potężne cięcie wysyłające 3 fale pazurów AoE przed siebie (2,55× DMG, CD 2,5s)."},
-	"phantom_stinger": {"id": "phantom_stinger", "key": "Q", "name": "Widmowe Przebicie", "cd": 3.4, "mult": 2.85, "anim_dur": 0.32, "release_at": 0.08, "cost": 100, "starter": false, "desc": "Tier I: Błyskawiczna szarża z 3 widmowymi powidokami przebijająca wszystkich w linii + eksplozja fali."},
-	"crimson_vortex": {"id": "crimson_vortex", "key": "R", "name": "Krwawy Cyklon Ostrzy", "cd": 4.8, "mult": 3.55, "anim_dur": 0.44, "release_at": 0.11, "cost": 150, "starter": false, "desc": "Tier II: Podwójny wir 720° wciągający wrogów do środka z 3 warstwami krwawych łuków i kraterem."},
+	"phantom_stinger": {"id": "phantom_stinger", "key": "Q", "name": "Tornado Przebicia", "cd": 3.6, "mult": 2.85, "anim_dur": 0.38, "release_at": 0.10, "cost": 100, "starter": false, "desc": "Tier I: Błyskawiczny doskok wywołujący Tornado Otchłani — wybija wrogów w powietrze i zawiesza ich na 1,7s do powietrznego combo!"},
+	"crimson_vortex": {"id": "crimson_vortex", "key": "R", "name": "Łuk Otchłani", "cd": 5.0, "mult": 3.55, "anim_dur": 1.50, "release_at": 1.02, "cost": 150, "starter": false, "desc": "Tier II: Przyzywa magiczny łuk (1,5s animacji, 5s CD) i wystrzeliwuje jedną potężną strzałę wywołującą ogromną eksplozję AoE!"},
 	"dimension_rend": {"id": "dimension_rend", "key": "C", "name": "Rozdarcie Wymiaru", "cd": 6.2, "mult": 4.45, "anim_dur": 0.44, "release_at": 0.14, "cost": 200, "starter": false, "desc": "Tier III (DMC5): Sfera przestrzennych cięć z 20 błyskami rozcinającymi wymiar i opóźnioną implozją."},
 	"abyss_rain": {"id": "abyss_rain", "key": "T", "name": "Deszcz Ostrzy Otchłani", "cd": 7.8, "mult": 5.40, "anim_dur": 0.46, "release_at": 0.15, "cost": 250, "starter": false, "desc": "Tier IV: Przyzywa z nieba 8 płonących ostrzy-meteorów wywołujących serię eksplozji i kraterów."},
 	"apocalypse_judgment": {"id": "apocalypse_judgment", "key": "X", "name": "Apokalipsa Kupsztala", "cd": 10.5, "mult": 7.20, "anim_dur": 0.62, "release_at": 0.16, "cost": 300, "starter": false, "desc": "Tier V (ULTIMATE): 3-fazowa zagłada w stylu DMC5 — potrójne rozdarcie przestrzeni i kolosalna nowa!"},
@@ -126,29 +126,29 @@ const SKILLS: Dictionary = {
 const SKILL_ORDER: Array[String] = ["claw_waves", "phantom_stinger", "crimson_vortex", "dimension_rend", "abyss_rain", "apocalypse_judgment"]
 const SHOP_SKILL_ORDER: Array[String] = ["phantom_stinger", "crimson_vortex", "dimension_rend", "abyss_rain", "apocalypse_judgment"]
 
-# 16 DISTINCT NORMAL TOILET ARCHETYPES (3-5 coins) + 3 MULTI-PHASE BOSSES (100-120 coins) — 2x BASE HP!
+# 16 DISTINCT NORMAL TOILET ARCHETYPES (3-5 coins, 0.5x HP & 0.5x size) + 3 MULTI-PHASE BOSSES (100-120 coins)
 const ENEMIES: Dictionary = {
-	"butcher": {"name": "Kibel Rzeźnik", "max_hp": 240.0, "damage": 14.0, "poise": 30.0, "speed": 5.2, "orbs": 4, "scale": 1.04, "is_boss": false},
-	"spitter": {"name": "Kibel Plujek", "max_hp": 192.0, "damage": 13.0, "poise": 22.0, "speed": 4.3, "orbs": 4, "scale": 0.96, "is_boss": false},
-	"assassin": {"name": "Kibel Skrytobójca", "max_hp": 210.0, "damage": 17.0, "poise": 22.0, "speed": 6.9, "orbs": 4, "scale": 0.94, "is_boss": false},
-	"shieldbearer": {"name": "Kibel Tarczownik", "max_hp": 360.0, "damage": 16.0, "poise": 48.0, "speed": 4.0, "orbs": 4, "scale": 1.12, "is_boss": false},
-	"bomber": {"name": "Kibel Samobójca", "max_hp": 160.0, "damage": 28.0, "poise": 18.0, "speed": 6.4, "orbs": 4, "scale": 0.98, "is_boss": false},
-	"fly_swarm": {"name": "Rój Szambowych Much", "max_hp": 176.0, "damage": 12.0, "poise": 16.0, "speed": 5.6, "orbs": 4, "scale": 0.92, "is_boss": false},
-	"whip_horror": {"name": "Kibel Biczownik", "max_hp": 280.0, "damage": 18.0, "poise": 34.0, "speed": 4.8, "orbs": 4, "scale": 1.08, "is_boss": false},
-	"necromancer": {"name": "Kapłan Szamba", "max_hp": 236.0, "damage": 15.0, "poise": 24.0, "speed": 4.1, "orbs": 4, "scale": 1.02, "is_boss": false},
-	"titan": {"name": "Kibel Tytan", "max_hp": 520.0, "damage": 22.0, "poise": 68.0, "speed": 4.8, "orbs": 4, "scale": 1.40, "is_boss": false},
-	"golem": {"name": "Golem Kupsztala", "max_hp": 570.0, "damage": 24.0, "poise": 76.0, "speed": 4.2, "orbs": 4, "scale": 1.46, "is_boss": false},
+	"butcher": {"name": "Kibel Rzeźnik", "max_hp": 240.0, "damage": 14.0, "poise": 30.0, "speed": 5.2, "orbs": 4, "scale": 0.52, "is_boss": false},
+	"spitter": {"name": "Kibel Plujek", "max_hp": 192.0, "damage": 13.0, "poise": 22.0, "speed": 4.3, "orbs": 4, "scale": 0.48, "is_boss": false},
+	"assassin": {"name": "Kibel Skrytobójca", "max_hp": 210.0, "damage": 17.0, "poise": 22.0, "speed": 6.9, "orbs": 4, "scale": 0.47, "is_boss": false},
+	"shieldbearer": {"name": "Kibel Tarczownik", "max_hp": 360.0, "damage": 16.0, "poise": 48.0, "speed": 4.0, "orbs": 4, "scale": 0.56, "is_boss": false},
+	"bomber": {"name": "Kibel Samobójca", "max_hp": 160.0, "damage": 28.0, "poise": 18.0, "speed": 6.4, "orbs": 4, "scale": 0.49, "is_boss": false},
+	"fly_swarm": {"name": "Rój Szambowych Much", "max_hp": 176.0, "damage": 12.0, "poise": 16.0, "speed": 5.6, "orbs": 4, "scale": 0.46, "is_boss": false},
+	"whip_horror": {"name": "Kibel Biczownik", "max_hp": 280.0, "damage": 18.0, "poise": 34.0, "speed": 4.8, "orbs": 4, "scale": 0.54, "is_boss": false},
+	"necromancer": {"name": "Kapłan Szamba", "max_hp": 236.0, "damage": 15.0, "poise": 24.0, "speed": 4.1, "orbs": 4, "scale": 0.51, "is_boss": false},
+	"titan": {"name": "Kibel Tytan", "max_hp": 520.0, "damage": 22.0, "poise": 68.0, "speed": 4.8, "orbs": 4, "scale": 0.70, "is_boss": false},
+	"golem": {"name": "Golem Kupsztala", "max_hp": 570.0, "damage": 24.0, "poise": 76.0, "speed": 4.2, "orbs": 4, "scale": 0.73, "is_boss": false},
 	# 6 NEW UNIQUE TOILET ARCHETYPES!
-	"frost_bidet": {"name": "Lodowy Bidet", "max_hp": 256.0, "damage": 16.0, "poise": 28.0, "speed": 4.6, "orbs": 4, "scale": 1.00, "is_boss": false},
-	"plunger_lancer": {"name": "Pikinier Przepychacz", "max_hp": 304.0, "damage": 19.0, "poise": 38.0, "speed": 5.8, "orbs": 4, "scale": 1.08, "is_boss": false},
-	"mortar_cistern": {"name": "Moździerz Spłuczkowy", "max_hp": 330.0, "damage": 21.0, "poise": 42.0, "speed": 3.4, "orbs": 4, "scale": 1.18, "is_boss": false},
-	"berserker_flush": {"name": "Kibel Berserker", "max_hp": 296.0, "damage": 20.0, "poise": 32.0, "speed": 6.6, "orbs": 4, "scale": 1.10, "is_boss": false},
-	"vortex_drain": {"name": "Wirujący Odpływ", "max_hp": 350.0, "damage": 18.0, "poise": 46.0, "speed": 4.0, "orbs": 4, "scale": 1.16, "is_boss": false},
-	"mirror_porcelain": {"name": "Lustrzany Kibel", "max_hp": 272.0, "damage": 17.0, "poise": 26.0, "speed": 5.4, "orbs": 4, "scale": 1.04, "is_boss": false},
+	"frost_bidet": {"name": "Lodowy Bidet", "max_hp": 256.0, "damage": 16.0, "poise": 28.0, "speed": 4.6, "orbs": 4, "scale": 0.50, "is_boss": false},
+	"plunger_lancer": {"name": "Pikinier Przepychacz", "max_hp": 304.0, "damage": 19.0, "poise": 38.0, "speed": 5.8, "orbs": 4, "scale": 0.54, "is_boss": false},
+	"mortar_cistern": {"name": "Moździerz Spłuczkowy", "max_hp": 330.0, "damage": 21.0, "poise": 42.0, "speed": 3.4, "orbs": 4, "scale": 0.59, "is_boss": false},
+	"berserker_flush": {"name": "Kibel Berserker", "max_hp": 296.0, "damage": 20.0, "poise": 32.0, "speed": 6.6, "orbs": 4, "scale": 0.55, "is_boss": false},
+	"vortex_drain": {"name": "Wirujący Odpływ", "max_hp": 350.0, "damage": 18.0, "poise": 46.0, "speed": 4.0, "orbs": 4, "scale": 0.58, "is_boss": false},
+	"mirror_porcelain": {"name": "Lustrzany Kibel", "max_hp": 272.0, "damage": 17.0, "poise": 26.0, "speed": 5.4, "orbs": 4, "scale": 0.52, "is_boss": false},
 	# 3 MULTI-PHASE BOSSES!
-	"boss_warden": {"name": "BOSS I: STRAŻNIK KANALIZACJI", "max_hp": 1920.0, "damage": 26.0, "poise": 125.0, "speed": 5.0, "orbs": 110, "scale": 2.05, "is_boss": true},
-	"boss_matriarch": {"name": "BOSS II: KRÓLOWA ROJU I SZLAMU", "max_hp": 2360.0, "damage": 28.0, "poise": 130.0, "speed": 5.6, "orbs": 110, "scale": 1.98, "is_boss": true},
-	"boss_archtoilet": {"name": "BOSS III: ARCHI-KIBEL ZAGŁADY", "max_hp": 3360.0, "damage": 34.0, "poise": 165.0, "speed": 5.4, "orbs": 110, "scale": 2.38, "is_boss": true},
+	"boss_warden": {"name": "BOSS I: STRAŻNIK KANALIZACJI", "max_hp": 1920.0, "damage": 26.0, "poise": 125.0, "speed": 5.0, "orbs": 110, "scale": 1.25, "is_boss": true},
+	"boss_matriarch": {"name": "BOSS II: KRÓLOWA ROJU I SZLAMU", "max_hp": 2360.0, "damage": 28.0, "poise": 130.0, "speed": 5.6, "orbs": 110, "scale": 1.20, "is_boss": true},
+	"boss_archtoilet": {"name": "BOSS III: ARCHI-KIBEL ZAGŁADY", "max_hp": 3360.0, "damage": 34.0, "poise": 165.0, "speed": 5.4, "orbs": 110, "scale": 1.45, "is_boss": true},
 }
 
 const NORMAL_ENEMY_POOL: Array[String] = [

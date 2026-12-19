@@ -7,9 +7,9 @@ signal summon_minions_requested(pos: Vector3)
 
 const BossHazardScript := preload("res://scripts/game/BossHazard.gd")
 
-# Attack Token System: max 3 simultaneous attackers; non-token minions orbit & separate cleanly!
+# Attack Token System: max 5 simultaneous attackers; non-token minions orbit & separate cleanly!
 static var _attack_tokens: Array[DmcToiletEnemy3D] = []
-const MAX_ACTIVE_ATTACKERS: int = 3
+const MAX_ACTIVE_ATTACKERS: int = 5
 
 static func clear_all_tokens() -> void:
 	_attack_tokens.clear()
@@ -95,6 +95,7 @@ var _charge_crater_cd: float = 0.0
 var _strafe_dir: float = 1.0
 var _stomp_ripple_cd: float = 0.0
 var _dissolve_embers_done: bool = false
+var air_suspend_timer: float = 0.0
 var camp_id: int = 0
 var is_aggroed: bool = true
 var aggro_radius: float = 20.0
@@ -113,7 +114,7 @@ func setup(e_kind: String, spawn_p: Vector3, mats: Dictionary, wave_mult: float 
 	var cfg: Dictionary = PmcData.ENEMIES[kind]
 	display_name = String(cfg["name"])
 	is_boss = bool(cfg.get("is_boss", false))
-	max_hp = float(cfg["max_hp"]) * 2.0 * wave_mult
+	max_hp = float(cfg["max_hp"]) * wave_mult
 	hp = max_hp
 	base_damage = float(cfg["damage"]) * (1.0 + (wave_mult - 1.0) * 0.30)
 	max_poise = float(cfg["poise"])
@@ -126,15 +127,15 @@ func setup(e_kind: String, spawn_p: Vector3, mats: Dictionary, wave_mult: float 
 	collision_mask = 1
 
 	var cs := CollisionShape3D.new()
-	var cap := CapsuleShape3D.new(); cap.radius = 0.58 * enemy_scale; cap.height = 2.0 * enemy_scale
-	cs.shape = cap; cs.position = Vector3(0, 1.0 * enemy_scale, 0)
+	var cap := CapsuleShape3D.new(); cap.radius = maxf(0.32, 0.58 * enemy_scale); cap.height = maxf(1.10, 2.0 * enemy_scale)
+	cs.shape = cap; cs.position = Vector3(0, cap.height * 0.5, 0)
 	add_child(cs)
 
 	nav_agent = NavigationAgent3D.new()
 	nav_agent.name = "NavAgent"
 	nav_agent.path_desired_distance = 1.25
 	nav_agent.target_desired_distance = 1.6
-	nav_agent.radius = 0.60 * enemy_scale
+	nav_agent.radius = maxf(0.34, 0.60 * enemy_scale)
 	add_child(nav_agent)
 
 	# Passive Hurtbox3D on Layer 6 (EnemyHurtbox) detecting Layer 4 (PlayerHitbox)
@@ -147,10 +148,10 @@ func setup(e_kind: String, spawn_p: Vector3, mats: Dictionary, wave_mult: float 
 	var hrb_cs := CollisionShape3D.new()
 	hrb_cs.name = "EnemyHurtboxShape"
 	var hrb_cap := CapsuleShape3D.new()
-	hrb_cap.radius = 0.62 * enemy_scale
-	hrb_cap.height = 2.0 * enemy_scale
+	hrb_cap.radius = maxf(0.42, 0.68 * enemy_scale)
+	hrb_cap.height = maxf(1.25, 2.1 * enemy_scale)
 	hrb_cs.shape = hrb_cap
-	hrb_cs.position = Vector3(0.0, 1.0 * enemy_scale, 0.0)
+	hrb_cs.position = Vector3(0.0, hrb_cap.height * 0.5, 0.0)
 	body_hurtbox.add_child(hrb_cs)
 	body_hurtbox.collision_shape = hrb_cs
 
@@ -282,9 +283,21 @@ func _check_boss_phases() -> void:
 		PmcState.push_callout("%s: FAZA II!" % display_name, Color("#FF5A1C"))
 		PmcState.emit_signal("toast_requested", "%s WPADA W FAZĘ II!" % display_name)
 
+func suspend_in_air(launch_vy: float, dur: float) -> void:
+	if is_boss or not is_alive():
+		return
+	velocity.y = maxf(velocity.y, launch_vy)
+	air_suspend_timer = maxf(air_suspend_timer, dur)
+	ai_state = State.STAGGER
+	telegraph_ring.visible = false
+	telegraph_inner.visible = false
+	release_attack_token()
+	state_total = maxf(state_total, dur + 0.35)
+	state_timer = maxf(state_timer, dur + 0.35)
+
 func _separation_vec() -> Vector3:
 	var sep := Vector3.ZERO
-	var min_sep: float = 2.6 * enemy_scale
+	var min_sep: float = maxf(1.25, 2.3 * enemy_scale)
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if is_instance_valid(e) and e != self and e is DmcToiletEnemy3D:
 			var other := e as DmcToiletEnemy3D
@@ -353,7 +366,8 @@ func _physics_process(delta: float) -> void:
 			trigger_aggro = true
 		if trigger_aggro:
 			_aggro_camp()
-		move_and_slide()
+		if position.y > 0.05:
+			move_and_slide()
 		return
 
 	if atk_cd > 0.0: atk_cd -= delta
@@ -373,6 +387,13 @@ func _physics_process(delta: float) -> void:
 		var target_y: float = 1.6 if kind == "fly_swarm" else (4.2 if (ai_state == State.WINDUP and "dive" in attack_kind) else (0.4 if "dive" in attack_kind and ai_state == State.ATTACK else 1.35))
 		position.y = lerpf(position.y, target_y + sin(_t * 2.8) * 0.25, delta * (6.5 if "dive" in attack_kind else 3.2))
 		velocity.y = 0.0
+	elif air_suspend_timer > 0.0 and not _is_flier():
+		air_suspend_timer = maxf(0.0, air_suspend_timer - delta)
+		if position.y >= 1.65 or velocity.y <= 0.6:
+			var hover_y: float = 2.35 + sin(_t * 6.5) * 0.22
+			velocity.y = (hover_y - position.y) * 5.0
+		else:
+			velocity.y -= 10.0 * delta
 	else:
 		if not is_on_floor():
 			var g: float = 12.5 if ai_state == State.STAGGER else 22.0
@@ -396,7 +417,7 @@ func _physics_process(delta: float) -> void:
 				_bomber_detonate()
 				return
 
-			var want_r: float = 2.6 * enemy_scale
+			var want_r: float = maxf(1.8, 2.6 * enemy_scale)
 			if kind in ["spitter", "necromancer", "fly_swarm", "mortar_cistern", "mirror_porcelain"]:
 				want_r = 9.5
 			elif kind == "frost_bidet":
@@ -464,10 +485,19 @@ func _physics_process(delta: float) -> void:
 
 		State.WINDUP:
 			state_timer -= delta
-			var track_rate: float = 0.25 if _is_delayed_windup else (0.45 if is_boss else 0.55)
+			var track_rate: float = 0.35 if _is_delayed_windup else (0.45 if is_boss else 0.55)
 			_face(to_p, delta * track_rate)
-			velocity.x = 0.0; velocity.z = 0.0
 			var wp: float = clampf(1.0 - (state_timer / maxf(0.05, windup_total)), 0.0, 1.0)
+			var is_ranged_windup: bool = attack_kind in ["spit", "boulder", "matriarch_barrage", "arch_crown_barrage", "frost_fan", "mirror_volley", "mortar_lob", "matriarch_acid_pools", "arch_meteor_apocalypse", "arch_judgment_rings", "matriarch_swarm_call"]
+			if wp >= 0.65 and not is_ranged_windup:
+				var fwd_w: Vector3 = -global_transform.basis.z; fwd_w.y = 0.0
+				var lunge_k: float = (wp - 0.65) / 0.35
+				if fwd_w.length_squared() > 0.001:
+					fwd_w = fwd_w.normalized()
+					velocity.x = fwd_w.x * (move_speed * 0.85 * lunge_k)
+					velocity.z = fwd_w.z * (move_speed * 0.85 * lunge_k)
+			else:
+				velocity.x = 0.0; velocity.z = 0.0
 			if not _telegraph_glint_done and state_timer <= (0.30 if not is_boss else 0.22):
 				_telegraph_glint_done = true
 				var glint_col: Color = Color("#FF3424") if _is_delayed_windup else Color("#FFE26A")
@@ -817,7 +847,7 @@ func _run_attack(_to_p: Vector3, dist: float, delta: float) -> void:
 		match attack_kind:
 			"punch":
 				AudioManager.play_sfx("toilet_attack", 0.10)
-				if dist <= 2.8 * enemy_scale: _damage_player(base_damage)
+				if dist <= maxf(2.4, 2.8 * enemy_scale): _damage_player(base_damage)
 			"frost_fan":
 				AudioManager.play_sfx("judgment_cut", 0.08)
 				SlashVfx3D.spawn_shockwave(arena_parent, global_position, 4.4, Color("#62DCFF"))
@@ -1010,10 +1040,15 @@ func take_hit(dmg: float, poise_dmg: float, knock_dir: Vector3, launch_y: float 
 		velocity.y = launch_y; ai_state = State.STAGGER
 		telegraph_ring.visible = false; telegraph_inner.visible = false
 		release_attack_token()
-		state_total = 0.82
-		state_timer = 0.82
+		state_total = maxf(0.82, air_suspend_timer + 0.35)
+		state_timer = maxf(0.82, air_suspend_timer + 0.35)
 	elif launch_y < -2.0 and not is_on_floor():
+		air_suspend_timer = 0.0
 		velocity.y = launch_y
+	elif not is_boss and position.y > 0.45 and not _is_flier():
+		# Juggling mid-air targets refreshes hang-time so aerial combos keep them floating!
+		air_suspend_timer = maxf(air_suspend_timer, 0.55)
+		velocity.y = maxf(velocity.y, 1.8)
 
 	if hp <= 0.0:
 		if kind == "bomber":
@@ -1044,7 +1079,7 @@ func take_hit(dmg: float, poise_dmg: float, knock_dir: Vector3, launch_y: float 
 		AudioManager.play_sfx("poise_break", 0.05)
 		SlashVfx3D.spawn_shockwave(get_parent() as Node3D, global_position, 3.8 * enemy_scale, Color("#FFE26A"))
 		if is_boss:
-			PmcState.push_callout("PRZEŁAMANIE POSTAWY! (1.5x DMG / [E]: EGZEKUCJA!)", Color("#FFE26A"))
+			PmcState.push_callout("PRZEŁAMANIE POSTAWY! (1.5x DMG / [F]: EGZEKUCJA!)", Color("#FFE26A"))
 		state_total = 2.4 if is_boss else 1.45
 		state_timer = state_total
 
@@ -1082,8 +1117,19 @@ func _anim_idle(delta: float) -> void:
 	EnemyAnimator.apply_pose(rig, anim_name, 0.0, _t, delta)
 
 func _anim_windup(wp: float, delta: float) -> void:
-	var anim_name := "windup_punch"
-	if _is_delayed_windup:
+	var anim_name := "swing_heavy_1s"
+	if not is_boss:
+		if attack_kind in ["spit", "boulder", "frost_fan", "mirror_volley", "mortar_lob"]:
+			anim_name = "windup_summon"
+		elif attack_kind in ["slam", "boss_nova"]:
+			anim_name = "swing_slam_1s"
+		elif attack_kind in ["whip_sweep", "assassin_cross", "berserk_spin", "vortex_pull"]:
+			anim_name = "swing_sweep_1s"
+		elif attack_kind in ["lance_dash", "shield_bash", "charge"]:
+			anim_name = "swing_thrust_1s"
+		else:
+			anim_name = "swing_heavy_1s"
+	elif _is_delayed_windup:
 		anim_name = "windup_delayed_heavy"
 	elif attack_kind in ["charge", "warden_charge", "arch_royal_charge", "matriarch_dive"]:
 		anim_name = "windup_charge"

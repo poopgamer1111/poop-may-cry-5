@@ -354,6 +354,7 @@ func _build_ui() -> void:
 		"•  [CTRL]  —  Przetoczenie (Dodge Roll)",
 		"•  [SPACJA]  —  Skok / Podwójny Skok",
 		"•  [E]  —  FORMA DIABŁA przy 100% (+50% DMG & ogień)",
+		"•  [F]  —  Egzekucja krytyczna (na ogłuszonym wrogu)",
 		"•  [G]  —  Parowanie / Złota Kontra (Guard Counter)",
 		"•  [TAB / ŚPM]  —  Namierzanie celu (Lock-On)",
 		"•  [B]  —  Posąg / Sklep i Lista Ciosów ([H])",

@@ -437,11 +437,10 @@ func _input(event: InputEvent) -> void:
 						var hi: Dictionary = get_hub_interactable()
 						if not hi.is_empty():
 							emit_signal("interact_hub_requested", String(hi["id"]))
+					elif is_near_statue():
+						emit_signal("open_divinity_requested")
 					else:
-						var rip := get_riposte_target()
-						if rip != null: action_critical_riposte(rip)
-						elif is_near_statue(): emit_signal("open_divinity_requested")
-						else: trigger_dt_toggle()
+						trigger_dt_toggle()
 				KEY_Q: action_skill("phantom_stinger")
 				KEY_R: action_skill("crimson_vortex")
 				KEY_C: action_skill("dimension_rend")
@@ -547,7 +546,7 @@ func _trigger_attack_gap_close(max_range: float = 8.2) -> void:
 	var d: float = te.length()
 	if d > 0.01:
 		rotation.y = atan2(-te.x, -te.z)
-	var stop_d: float = 1.05 + 0.55 * tgt.enemy_scale
+	var stop_d: float = 0.85 + 0.55 * tgt.enemy_scale
 	if d > stop_d + 0.12 and d <= max_range:
 		var gap: float = minf(d - stop_d, 6.8)
 		_lunge_target = tgt
@@ -589,7 +588,7 @@ func _push_out_enemies_xz() -> void:
 			continue
 		var dvec := Vector3(position.x - en.global_position.x, 0.0, position.z - en.global_position.z)
 		var d: float = dvec.length()
-		var min_d: float = 0.42 + 0.52 * en.enemy_scale
+		var min_d: float = 0.34 + 0.45 * en.enemy_scale
 		if d < min_d:
 			var nrm: Vector3 = (dvec / d) if d > 0.001 else Vector3(0.0, 0.0, 1.0)
 			position.x += nrm.x * (min_d - d) * 0.65
@@ -777,15 +776,30 @@ func _physics_process(delta: float) -> void:
 		if hits_remaining > 0 and stinger_timer <= 0.14:
 			hits_remaining = 0
 			var pdmg: float = PmcState.get_skill_dmg("phantom_stinger")
-			SlashVfx3D.spawn_shockwave(get_parent() as Node3D, global_position, 4.6, Color("#C82820"))
-			SlashVfx3D.spawn_impact_light(get_parent() as Node3D, global_position + Vector3(0, 1.2, 0), Color("#D83824"), 4.2, 0.28)
-			_apply_area_hit("phantom_stinger", "Widmowe Przebicie", pdmg, 68.0, 4.8, 165.0, 0.0, 32.0, 12.0, true, 0.072)
+			AudioManager.play_sfx("slash_spin", 0.05)
+			SlashVfx3D.spawn_tornado_vortex(get_parent() as Node3D, global_position, 5.2, 1.75)
+			SlashVfx3D.spawn_impact_light(get_parent() as Node3D, global_position + Vector3(0, 1.5, 0), Color("#FF4628"), 4.8, 0.38)
+			var hit_torn: bool = false
+			for e_t in get_tree().get_nodes_in_group("enemies"):
+				if is_instance_valid(e_t) and e_t.has_method("is_alive") and e_t.call("is_alive"):
+					var ent := e_t as DmcToiletEnemy3D
+					if ent.global_position.distance_to(global_position) <= 5.6:
+						ent.take_hit(pdmg, 68.0, ent.global_position - global_position, 9.2, true)
+						ent.suspend_in_air(9.2, 1.75)
+						hit_torn = true
+			if hit_torn:
+				PmcState.register_hit("phantom_stinger", "Tornado Przebicia", 36.0, 14.0)
+				PmcState.push_callout("TORNADO! WYSKOCZ I BIJ W POWIETRZU!", Color("#FF9E38"))
+				_shake = maxf(_shake, 0.28); _fov_kick = maxf(_fov_kick, 5.8)
 	elif skill_anim_timer > 0.0:
 		skill_anim_timer -= delta
 		anim_name = skill_anim_name
 		anim_prog = 1.0 - clampf(skill_anim_timer / maxf(0.05, skill_anim_dur), 0.0, 1.0)
 		velocity.x = lerpf(velocity.x, 0.0, delta * 12.0); velocity.z = lerpf(velocity.z, 0.0, delta * 12.0)
-		trail_on = (skill_anim_name != "poop_gun")
+		trail_on = (skill_anim_name != "poop_gun" and skill_anim_name != "crimson_vortex")
+		if skill_anim_name == "crimson_vortex" and anim_prog < 0.68:
+			_auto_face_target()
+			_fov_kick = maxf(_fov_kick, -3.5 * anim_prog)
 		if pending_skill_id != "":
 			skill_release_timer -= delta
 			if skill_release_timer <= 0.0:
@@ -793,6 +807,7 @@ func _physics_process(delta: float) -> void:
 				pending_skill_id = ""
 				_release_skill_effect(sid)
 		if skill_anim_timer <= 0.0:
+			SculptedMeshes.update_magic_bow_visual(rig, false, 0.0)
 			_consume_buffer()
 	elif is_dodging:
 		dodge_timer -= delta
@@ -1402,12 +1417,19 @@ func action_light_attack() -> void:
 	var wid: String = PmcState.active_weapon
 	var truly_airborne: bool = (not is_on_floor() and position.y > 0.55 and _coyote_timer <= 0.0)
 	if truly_airborne:
-		if _air_lifts_used < 1:
+		if _air_lifts_used < 2:
 			_air_lifts_used += 1
-			air_hang_timer = 0.22
-			velocity.y = maxf(velocity.y, 0.0)
+			air_hang_timer = 0.36
+			velocity.y = maxf(velocity.y, 0.8)
 		else:
 			velocity.y = minf(velocity.y, 0.0)
+		var air_tgt: DmcToiletEnemy3D = _nearest_enemy(6.5)
+		if air_tgt != null and air_tgt.position.y > 0.45:
+			var ad := Vector3(air_tgt.global_position.x - global_position.x, 0.0, air_tgt.global_position.z - global_position.z)
+			if ad.length() > 1.2:
+				rotation.y = atan2(-ad.x, -ad.z)
+				global_position.x += ad.normalized().x * minf(1.2, ad.length() - 1.1)
+				global_position.z += ad.normalized().z * minf(1.2, ad.length() - 1.1)
 		if wid == "dual":
 			var d_air: Array[String] = ["dual_air_1", "dual_air_2", "dual_air_3"]
 			var m_id: String = d_air[air_combo_idx % d_air.size()]
@@ -1576,7 +1598,7 @@ func _apply_area_hit(move_id: String, disp: String, dmg: float, poise_d: float, 
 			var en := e as DmcToiletEnemy3D
 			var diff: Vector3 = en.global_position - global_position
 			var d: float = Vector2(diff.x, diff.z).length()
-			if d <= reach + 0.72 * en.enemy_scale and absf(diff.y) < 3.8:
+			if d <= reach + 0.72 * en.enemy_scale and absf(diff.y) < 4.2:
 				var ang: float = rad_to_deg(fwd.angle_to(Vector3(diff.x, 0, diff.z).normalized())) if d > 0.1 else 0.0
 				if ang <= arc_deg * 0.55 or arc_deg >= 200.0:
 					if en.is_poise_broken: any_poise_crit = true
@@ -1651,27 +1673,20 @@ func _release_skill_effect(skill_id: String) -> void:
 				_spawn_drive_wave(global_position + Vector3(0, 1.15, 0) + d * 1.15, d, dmg * 0.85, float(cd[1]), bool(cd[2]))
 			_shake = maxf(_shake, 0.22); _fov_kick = maxf(_fov_kick, 4.5)
 		"crimson_vortex":
-			AudioManager.play_sfx("stink_revolver", 0.05)
-			SlashVfx3D.spawn_slash_arc(parent3d, global_position + Vector3(0, 1.15, 0), rotation.y, Vector3(0, 0, -18), 4.8, 350.0, true, 0.42)
-			SlashVfx3D.spawn_slash_arc(parent3d, global_position + Vector3(0, 1.35, 0), rotation.y + 1.2, Vector3(0, 0, 18), 4.5, 350.0, false, 0.40, Color("#FFE298"), Color("#9E1C18"))
-			SlashVfx3D.spawn_slash_arc(parent3d, global_position + Vector3(0, 1.25, 0), rotation.y + 2.4, Vector3(0, 0, 0), 5.2, 355.0, true, 0.46)
-			SlashVfx3D.spawn_shockwave(parent3d, global_position, 7.6, Color("#C4261E"))
-			SlashVfx3D.spawn_ground_crater(parent3d, global_position, 5.4, Color("#A8221A"))
-			var hit_cv: bool = false
-			for e in get_tree().get_nodes_in_group("enemies"):
-				if is_instance_valid(e) and e.has_method("is_alive") and e.call("is_alive"):
-					var en := e as DmcToiletEnemy3D
-					var d_en: float = en.global_position.distance_to(global_position)
-					if d_en <= 8.5:
-						var pull: Vector3 = (global_position - en.global_position)
-						pull.y = 0.0
-						if pull.length() > 1.8:
-							en.global_position += pull.normalized() * minf(3.2, d_en - 1.5)
-						en.take_hit(dmg, 88.0, pull.normalized(), 3.2, true)
-						hit_cv = true
-			if hit_cv:
-				PmcState.register_hit("crimson_vortex", "Krwawy Cyklon Ostrzy", 38.0, 14.0)
-			_hitstop = maxf(_hitstop, 0.075); _shake = maxf(_shake, 0.30); _fov_kick = maxf(_fov_kick, 6.0)
+			AudioManager.play_sfx("drive_wave", 0.04)
+			var bow_tgt: DmcToiletEnemy3D = locked_enemy if (locked_enemy != null and is_instance_valid(locked_enemy) and locked_enemy.is_alive()) else _best_directional_enemy(26.0)
+			var origin_a: Vector3 = global_position + Vector3(0.0, 1.38, 0.0) + fwd * 1.1
+			var aim_dir: Vector3 = fwd
+			if bow_tgt != null:
+				var aim_pt: Vector3 = bow_tgt.global_position + Vector3(0.0, maxf(0.65, bow_tgt.enemy_scale * 1.15), 0.0)
+				var dvec_a: Vector3 = aim_pt - origin_a
+				if dvec_a.length_squared() > 0.01:
+					aim_dir = dvec_a.normalized()
+					rotation.y = atan2(-aim_dir.x, -aim_dir.z)
+			_spawn_magic_arrow(origin_a, aim_dir, dmg)
+			SlashVfx3D.spawn_shockwave(parent3d, origin_a, 2.8, Color("#FFE082"))
+			SlashVfx3D.spawn_hit_sparks(parent3d, origin_a, Color("#FF6A24"), 18)
+			_shake = maxf(_shake, 0.30); _fov_kick = maxf(_fov_kick, 7.2)
 		"dimension_rend":
 			AudioManager.play_sfx("judgment_cut", 0.03)
 			var tp: Vector3 = locked_enemy.global_position if (locked_enemy != null and is_instance_valid(locked_enemy)) else (global_position + fwd * 5.2)
@@ -1771,6 +1786,55 @@ func _spawn_drive_wave(pos: Vector3, dir: Vector3, dmg: float, tilt_z_deg: float
 	n.set_script(preload("res://scripts/game/PlayerWaveShot.gd"))
 	n.set("vel", flat * 22.0); n.set("dmg", dmg); n.set("move_id", "claw_waves"); n.set("move_name", "Fala Pazurów")
 	get_parent().add_child(n)
+
+func _spawn_magic_arrow(pos: Vector3, dir: Vector3, dmg: float) -> void:
+	var n := Node3D.new()
+	n.name = "MagicBowArrow"
+	n.position = pos
+	var d_norm: Vector3 = dir.normalized() if dir.length_squared() > 0.001 else Vector3.FORWARD
+
+	var mat_shaft := StandardMaterial3D.new()
+	mat_shaft.albedo_color = Color("#FFF4CC")
+	mat_shaft.emission_enabled = true; mat_shaft.emission = Color("#FF5A18"); mat_shaft.emission_energy_multiplier = 5.2
+
+	var mat_head := StandardMaterial3D.new()
+	mat_head.albedo_color = Color("#FF1E38")
+	mat_head.emission_enabled = true; mat_head.emission = Color("#FF3428"); mat_head.emission_energy_multiplier = 6.0
+
+	var shaft := MeshInstance3D.new()
+	var sm := CylinderMesh.new(); sm.top_radius = 0.06; sm.bottom_radius = 0.06; sm.height = 2.6; sm.radial_segments = 12
+	shaft.mesh = sm; shaft.material_override = mat_shaft
+	shaft.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	n.add_child(shaft)
+
+	var head_m := MeshInstance3D.new()
+	var cone := CylinderMesh.new(); cone.top_radius = 0.01; cone.bottom_radius = 0.28; cone.height = 0.68; cone.radial_segments = 10
+	head_m.mesh = cone; head_m.material_override = mat_head
+	head_m.position = Vector3(0.0, 0.0, -1.42)
+	head_m.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	n.add_child(head_m)
+
+	var aura_ring := MeshInstance3D.new()
+	var tm := TorusMesh.new(); tm.inner_radius = 0.34; tm.outer_radius = 0.44; tm.rings = 20; tm.ring_segments = 6
+	aura_ring.mesh = tm; aura_ring.material_override = mat_head
+	aura_ring.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	aura_ring.position = Vector3(0.0, 0.0, -0.5)
+	n.add_child(aura_ring)
+
+	var ol := OmniLight3D.new()
+	ol.light_color = Color("#FF5A24"); ol.light_energy = 4.2; ol.omni_range = 8.0
+	n.add_child(ol)
+
+	n.set_script(preload("res://scripts/game/PlayerWaveShot.gd"))
+	n.set("vel", d_norm * 34.0)
+	n.set("dmg", dmg)
+	n.set("aoe", 1.6)
+	n.set("explosion_radius", 7.2)
+	n.set("life", 2.0)
+	n.set("move_id", "magic_arrow")
+	n.set("move_name", "Łuk Otchłani")
+	get_parent().add_child(n)
+	n.look_at(pos + d_norm, Vector3.UP)
 
 func _spawn_poop_bullet(pos: Vector3, vel: Vector3, dmg: float) -> void:
 	var n := Node3D.new(); n.position = pos

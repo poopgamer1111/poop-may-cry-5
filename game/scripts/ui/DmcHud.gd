@@ -344,6 +344,19 @@ class SkillCardVhs extends Button:
 				draw_arc(c, 16.0, 3.3, 5.4, 18, col, 2.6, true)
 				draw_arc(c, 9.0, 1.4, 4.0, 16, col, 2.2, true)
 				draw_line(c + Vector2(-12, 10), c + Vector2(12, -10), col, 2.4, true)
+			"tornado":
+				draw_line(c + Vector2(-16, -13), c + Vector2(16, -13), acc, 3.8, true)
+				draw_line(c + Vector2(-12, -5), c + Vector2(12, -5), col, 2.8, true)
+				draw_line(c + Vector2(-8, 3), c + Vector2(8, 3), acc, 2.8, true)
+				draw_line(c + Vector2(-4, 11), c + Vector2(4, 11), col, 2.4, true)
+				draw_line(c + Vector2(0, 16), c + Vector2(0, -17), Color(col.r, col.g, col.b, 0.45), 1.8, true)
+			"bow":
+				draw_arc(c + Vector2(-6, 0), 17.0, -1.15, 1.15, 22, acc, 4.2, true)
+				draw_arc(c + Vector2(-6, 0), 17.0, -1.15, 1.15, 22, col, 1.8, true)
+				draw_line(c + Vector2(1, -15), c + Vector2(1, 15), Color(col.r, col.g, col.b, 0.85), 1.6, true)
+				draw_line(c + Vector2(-12, 0), c + Vector2(16, 0), col, 2.8, true)
+				draw_line(c + Vector2(10, -5), c + Vector2(16, 0), acc, 2.6, true)
+				draw_line(c + Vector2(10, 5), c + Vector2(16, 0), acc, 2.6, true)
 			"rend":
 				for s in [-1.0, 1.0]:
 					draw_line(c + Vector2(-14 * s, 14), c + Vector2(14 * s, -14), acc, 4.2, true)
@@ -600,7 +613,7 @@ const TIP_POOL: Array[Dictionary] = [
 	{"title": "FALE PAZURÓW [PPM]", "body": "Prawy przycisk myszy wysyła 3 ogniste fale pazurów przebijające wrogów (cooldown 2.5s)."},
 	{"title": "RANGA S: x2.00 DMG", "body": "Mieszaj ciosy, pazury i uniki, aby wbić rangę Super Kupsztal! (S) i podwajać swoje obrażenia."},
 	{"title": "PAROWANIE [G]", "body": "Wciśnij [G] w chwili uderzenia wroga, by zablokować cios i otworzyć Złotą Kontrę (Guard Counter)."},
-	{"title": "EGZEKUCJA [E / F]", "body": "Gdy wróg ma przełamaną postawę, podejdź i wciśnij [E] lub [F], aby wykonać filmową egzekucję."},
+	{"title": "EGZEKUCJA [F]", "body": "Gdy wróg ma przełamaną postawę, podejdź i wciśnij [F], aby wykonać filmową egzekucję."},
 	{"title": "SANKTUARIUM I SKLEP", "body": "Wydawaj monety z pokonanych kibli w Sanktuarium [B] na ulepszenia sztyletów i nowe skille."},
 	{"title": "NAMIERZANIE [TAB]", "body": "Naciśnij [TAB] lub kółko myszy, aby zablokować kamerę na bossie albo wybranym przeciwniku."},
 ]
@@ -908,8 +921,8 @@ func _build_bottom_right_skills() -> void:
 	bottom_dock.offset_top = -220
 	bottom_dock.offset_bottom = -16
 
-	# Top row (shifted right): [R] Krwawy, [C] Rozdarcie, [T] Abyss, [E] DIABEŁ!
-	_add_skill_card("crimson_vortex", "vortex", Vector2(126, 4), Vector2(92, 92))
+	# Top row (shifted right): [R] Łuk, [C] Rozdarcie, [T] Abyss, [E] DIABEŁ!
+	_add_skill_card("crimson_vortex", "bow", Vector2(126, 4), Vector2(92, 92))
 	_add_skill_card("dimension_rend", "rend", Vector2(224, 4), Vector2(92, 92))
 	_add_skill_card("abyss_rain", "rain", Vector2(322, 4), Vector2(92, 92))
 
@@ -928,7 +941,7 @@ func _build_bottom_right_skills() -> void:
 	ppm_btn_fill = ColorRect.new()
 	ppm_btn_fill.visible = false
 	claw_card.add_child(ppm_btn_fill)
-	_add_skill_card("phantom_stinger", "dagger", Vector2(120, 106), Vector2(92, 92))
+	_add_skill_card("phantom_stinger", "tornado", Vector2(120, 106), Vector2(92, 92))
 	_add_skill_card("apocalypse_judgment", "apoc", Vector2(218, 106), Vector2(92, 92))
 
 	var parry_card := SkillCardVhs.new()
@@ -1074,7 +1087,7 @@ func _build_world_prompts() -> void:
 	riposte_prompt.size = Vector2(226, 30)
 	world_overlay.add_child(riposte_prompt)
 	var rp_l := Label.new()
-	rp_l.text = "[E / F] EGZEKUCJA KRYTYCZNA!"
+	rp_l.text = "[F] EGZEKUCJA KRYTYCZNA!"
 	rp_l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rp_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rp_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

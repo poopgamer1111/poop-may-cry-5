@@ -31,6 +31,7 @@ var _capture_ds3_dir: String = ""
 var _capture_touch_dir: String = ""
 var _capture_hud_dir: String = ""
 var _capture_title_dir: String = ""
+var _capture_update_dir: String = ""
 var _capture_frames: int = 0
 var _smoke_dash_start: Vector3 = Vector3.ZERO
 var _smoke_dash_max_spd: float = 0.0
@@ -59,6 +60,8 @@ func _ready() -> void:
 			_capture_hud_dir = s.substr("--capture-hud=".length())
 		elif s.begins_with("--capture-title="):
 			_capture_title_dir = s.substr("--capture-title=".length())
+		elif s.begins_with("--capture-update="):
+			_capture_update_dir = s.substr("--capture-update=".length())
 
 	arena = GothicWorldBuilder.new()
 	arena.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -132,7 +135,7 @@ func _ready() -> void:
 	hub_shop.connect("modal_closed", _on_modal_closed)
 	hub_shop.connect("enter_arena_requested", enter_arena)
 
-	if _is_smoke_test or _capture_dir != "" or _capture_etap1_dir != "" or _capture_final_dir != "" or _capture_ds3_dir != "" or _capture_touch_dir != "" or _capture_hud_dir != "" or _capture_title_dir != "":
+	if _is_smoke_test or _capture_dir != "" or _capture_etap1_dir != "" or _capture_final_dir != "" or _capture_ds3_dir != "" or _capture_touch_dir != "" or _capture_hud_dir != "" or _capture_title_dir != "" or _capture_update_dir != "":
 		wave_dir.start_wave(PmcState.wave)
 	else:
 		enter_arena()
@@ -375,6 +378,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if _is_smoke_test:
 		_run_smoke()
+	elif _capture_update_dir != "":
+		_run_capture_update()
 	elif _capture_title_dir != "":
 		_run_capture_title()
 	elif _capture_hud_dir != "":
@@ -389,6 +394,68 @@ func _process(_delta: float) -> void:
 		_run_capture_etap1()
 	elif _capture_dir != "":
 		_run_capture()
+
+func _run_capture_update() -> void:
+	_capture_frames += 1
+	if _capture_frames == 4:
+		# Shot 1: Dense halved-size horde in Camp 1 performing continuous 1.0s windup swing!
+		wave_dir.start_expedition_map()
+		PmcState.orbs = 300
+		PmcState.unlocked_skills = ["claw_waves", "phantom_stinger", "crimson_vortex"]
+		PmcState.emit_signal("state_changed")
+		var c1_count: int = 0
+		for en in wave_dir.active_enemies:
+			if en.camp_id == 1:
+				en.is_aggroed = true
+				if c1_count < 4:
+					en.position = Vector3(float(c1_count - 1.5) * 2.2, 0.0, 74.0)
+					en.rotation.y = PI
+					en.attack_kind = "punch" if c1_count % 2 == 0 else "slam"
+					en._windup(1.0, 2.5, true)
+					en.state_timer = 0.34
+				c1_count += 1
+		player.position = Vector3(0.0, 0.0, 81.5)
+		player.rotation.y = 0.0; player.cam_yaw = 0.0; player.cam_pitch = -0.18
+		player.camera_pivot.global_position = player.position + Vector3(0.0, 1.54, 0.0)
+	elif _capture_frames == 12:
+		get_viewport().get_texture().get_image().save_png(_capture_update_dir.path_join("upd_1_dense_small_horde_swing.png"))
+		# Shot 2: [Q] Tornado Air-Juggle suspending dense small toilets in mid-air!
+		player.position = Vector3(0.0, 0.0, 76.0)
+		player.rotation.y = 0.0; player.cam_yaw = 0.14; player.cam_pitch = -0.12
+		player.camera_pivot.global_position = player.position + Vector3(0.0, 1.65, 0.0)
+		SlashVfx3D.spawn_tornado_vortex(arena, Vector3(0.0, 0.0, 72.5), 5.2, 1.75)
+		var lifted: int = 0
+		for en in wave_dir.active_enemies:
+			if en.camp_id == 1 and lifted < 6:
+				var ang: float = float(lifted) * (TAU / 6.0)
+				en.position = Vector3(cos(ang) * 2.4, 2.25 + float(lifted % 2) * 0.45, 72.5 + sin(ang) * 2.4)
+				en.suspend_in_air(4.0, 1.75)
+				lifted += 1
+		PmcState.push_callout("TORNADO! WYSKOCZ I BIJ W POWIETRZU!", Color("#FF9E38"))
+	elif _capture_frames == 19:
+		get_viewport().get_texture().get_image().save_png(_capture_update_dir.path_join("upd_2_tornado_air_juggle.png"))
+		# Shot 3: [R] Summoned Magic Bow fully drawn (aiming from hero's side)!
+		player.position = Vector3(0.0, 0.0, 82.0)
+		player.rotation.y = 0.0; player.cam_yaw = -0.82; player.cam_pitch = -0.10
+		player.camera_pivot.global_position = player.position + Vector3(0.0, 1.48, 0.0)
+		player.skill_anim_name = "crimson_vortex"
+		player.skill_anim_dur = 1.50
+		player.skill_anim_timer = 0.56
+		player.pending_skill_id = ""
+		HeroAnimator.apply_pose(player.rig, "crimson_vortex", 0.62, 1.0, 0.0, 0.05, "dual", 0.0, 0.0)
+		SculptedMeshes.update_magic_bow_visual(player.rig, true, 0.62)
+	elif _capture_frames == 25:
+		get_viewport().get_texture().get_image().save_png(_capture_update_dir.path_join("upd_3_magic_bow_draw.png"))
+		# Shot 4: Magic Bow Arrow Detonation AoE explosion!
+		player.skill_anim_timer = 0.0
+		SculptedMeshes.update_magic_bow_visual(player.rig, false, 0.0)
+		player.cam_yaw = 0.0; player.cam_pitch = -0.18
+		player.camera_pivot.global_position = player.position + Vector3(0.0, 1.54, 0.0)
+		SlashVfx3D.spawn_magic_arrow_explosion(arena, Vector3(0.0, 1.2, 72.5), 7.2)
+	elif _capture_frames == 30:
+		get_viewport().get_texture().get_image().save_png(_capture_update_dir.path_join("upd_4_magic_arrow_explosion.png"))
+		print("UPD_SHOTS_SAVED")
+		get_tree().quit(0)
 
 func _run_capture_ds3() -> void:
 	_capture_frames += 1
@@ -798,13 +865,13 @@ func _run_smoke() -> void:
 			var boss_r: int = wave_dir.active_enemies[i].orbs_reward
 			assert(boss_r >= 100 and boss_r <= 120, "Boss drop must be 100-120 coins, got %d" % boss_r)
 
-		# 4. Verify Attack Token System (max 3 regular attackers)
+		# 4. Verify Attack Token System (max 5 regular attackers for dense hordes)
 		DmcToiletEnemy3D.clear_all_tokens()
 		var tok_count: int = 0
-		for i in range(6):
+		for i in range(8):
 			if wave_dir.active_enemies[i].request_attack_token():
 				tok_count += 1
-		assert(tok_count == 3 and DmcToiletEnemy3D.active_token_count() == 3, "Attack Token system must cap minions at 3")
+		assert(tok_count == 5 and DmcToiletEnemy3D.active_token_count() == 5, "Attack Token system must cap minions at 5, got %d" % tok_count)
 		DmcToiletEnemy3D.clear_all_tokens()
 
 	elif _smoke_frames == 7:
@@ -816,21 +883,23 @@ func _run_smoke() -> void:
 		for sk in PmcData.SHOP_SKILL_ORDER:
 			assert(PmcState.buy_skill(sk), "Buy epic skill %s failed" % sk)
 
-		# Verify doubled base mob HP (butcher base HP is now 240.0 -> live max_hp 480.0!)
-		assert(is_equal_approx(float(PmcData.ENEMIES["butcher"]["max_hp"]), 240.0), "Expected butcher base HP doubled to 240.0")
-		assert(is_equal_approx(float(PmcData.ENEMIES["boss_warden"]["max_hp"]), 1920.0), "Expected boss_warden base HP doubled to 1920.0")
+		# Verify halved HP (no *2.0 multiplier) & halved normal scale!
+		assert(is_equal_approx(float(PmcData.ENEMIES["butcher"]["max_hp"]), 240.0), "Expected butcher base HP 240.0")
+		assert(is_equal_approx(float(PmcData.ENEMIES["boss_warden"]["max_hp"]), 1920.0), "Expected boss_warden base HP 1920.0")
+		assert(float(PmcData.ENEMIES["butcher"]["scale"]) <= 0.55 and float(PmcData.ENEMIES["golem"]["scale"]) <= 0.75, "Expected halved normal enemy scales")
 
 		for i in range(1, 6):
 			HeroAnimator.apply_pose(player.rig, "dual_%d" % i, 0.5, 1.0, 0.016, false, "dual", false)
 		for cid in ["sword_whirlwind", "claw_waves", "phantom_stinger", "crimson_vortex", "dimension_rend", "abyss_rain", "apocalypse_judgment"]:
 			HeroAnimator.apply_pose(player.rig, cid, 0.5, 1.0, 0.016, false, "dual", false)
 
-		# Verify 2x Enemy HP, Hit-Stun Interrupt, 1.0s Flanker Wind-up (no floor AoE) & Combo Break!
+		# Verify halved live Enemy HP, Hit-Stun Interrupt, 1.0s continuous Flanker Swing (no floor AoE) & Combo Break!
 		var test_en: DmcToiletEnemy3D = wave_dir.active_enemies[0]
-		var expected_2x_hp: float = float(PmcData.ENEMIES[test_en.kind]["max_hp"]) * 2.0
-		assert(is_equal_approx(test_en.max_hp, expected_2x_hp), "Expected 2x enemy HP")
+		var expected_hp: float = float(PmcData.ENEMIES[test_en.kind]["max_hp"])
+		assert(is_equal_approx(test_en.max_hp, expected_hp), "Expected halved live enemy HP (%f vs %f)" % [test_en.max_hp, expected_hp])
 		test_en._windup(0.45, 3.0, false)
-		assert(test_en.windup_total >= 1.00 and not test_en.telegraph_ring.visible, "Regular mob must have >=1.0s windup with NO floor AoE ring")
+		assert(test_en.windup_total >= 1.00 and not test_en.telegraph_ring.visible, "Regular mob must have >=1.0s continuous swing with NO floor AoE ring")
+		test_en._anim_windup(0.50, 0.016)
 		test_en.take_hit(10.0, 10.0, Vector3.FORWARD, 0.0, false)
 		assert(test_en.ai_state == DmcToiletEnemy3D.State.STAGGER, "Hit-Stun Lock must cancel windup into STAGGER")
 
@@ -839,11 +908,11 @@ func _run_smoke() -> void:
 		player.try_hit_player(18.0, test_en)
 		assert(player.combo_idx == 0 and player.hurt_timer > 0.0, "Flanker swing must break player combo")
 
-		# Verify expanded DS3 Linear Gothic Map Expedition (6 Camps = 42 mobs + Boss in Cathedral!) + NavigationRegion3D
+		# Verify expanded DS3 Linear Gothic Map Expedition (6 dense camps = ~103 mobs + Boss in Cathedral!) + NavigationRegion3D
 		wave_dir.start_expedition_map()
 		assert(arena.map_bounds.size.y >= 260.0, "Expected 260m+ expanded DS3 linear gothic map")
 		assert(arena.nav_region is NavigationRegion3D and arena.nav_region.navigation_mesh != null and arena.nav_region.navigation_mesh.get_polygon_count() > 0, "Expected baked NavigationRegion3D with >0 polygons")
-		assert(wave_dir.camp_count == 6 and wave_dir.expedition_total_mobs == 42 and wave_dir.active_enemies.size() >= 43, "Expected 6 camps (42 mobs) + 1 Boss in Cathedral, got %d" % wave_dir.active_enemies.size())
+		assert(wave_dir.camp_count == 6 and wave_dir.expedition_total_mobs >= 90 and wave_dir.active_enemies.size() == wave_dir.expedition_total_mobs + 1, "Expected 6 dense camps (>=90 mobs) + 1 Boss in Cathedral, got %d" % wave_dir.active_enemies.size())
 		var found_camps: Dictionary = {}
 		for en_chk in wave_dir.active_enemies:
 			found_camps[en_chk.camp_id] = true
@@ -859,8 +928,50 @@ func _run_smoke() -> void:
 		player.action_sword_whirlwind()
 		assert(player.active_move == "sword_whirlwind", "Expected RMB 360° sword_whirlwind")
 		player.active_move = ""
-		# Test all 5 epic shop skills execute cleanly
-		for epic_id in PmcData.SHOP_SKILL_ORDER:
+		# Test reworked Shop Skill #1 [Q] Tornado Air-Juggle & Shop Skill #2 [R] Magic Bow (1.5s anim, 5.0s CD, explosive arrow)!
+		var torn_en: DmcToiletEnemy3D = wave_dir.active_enemies[0]
+		torn_en.position = Vector3(0.0, 0.0, 74.0)
+		torn_en.air_suspend_timer = 0.0
+		torn_en.velocity = Vector3.ZERO
+		torn_en.suspend_in_air(9.2, 1.75)
+		assert(torn_en.air_suspend_timer >= 1.5 and torn_en.velocity.y >= 8.0, "Expected Tornado suspend_in_air to lift and hold enemy")
+
+		var bow_cd: float = float(PmcData.SKILLS["crimson_vortex"]["cd"])
+		var bow_dur: float = float(PmcData.SKILLS["crimson_vortex"]["anim_dur"])
+		assert(is_equal_approx(bow_cd, 5.0) and is_equal_approx(bow_dur, 1.5), "Expected Magic Bow 5.0s CD and 1.5s anim")
+		PmcState.skill_cooldowns["crimson_vortex"] = 0.0
+		player.active_move = ""; player.is_dodging = false; player.hurt_timer = 0.0; player.dt_transform_timer = 0.0
+		if player.combat_fsm != null: player.combat_fsm.reset_to_idle()
+		player.action_skill("crimson_vortex")
+		assert(is_equal_approx(player.skill_anim_timer, 1.5), "Expected Magic Bow skill_anim_timer == 1.5")
+		assert(is_equal_approx(float(PmcState.skill_cooldowns["crimson_vortex"]), 5.0), "Expected exact 5.0s Magic Bow cooldown")
+		SculptedMeshes.update_magic_bow_visual(player.rig, true, 0.50)
+		assert((player.rig["magic_bow"]["root"] as Node3D).visible, "Expected Magic Bow prop visible during draw")
+		player._release_skill_effect("crimson_vortex")
+		var spawned_arrow: Node = arena.get_node_or_null("MagicBowArrow")
+		assert(spawned_arrow != null and String(spawned_arrow.get("move_id")) == "magic_arrow", "Expected MagicBowArrow projectile spawned")
+		if spawned_arrow != null:
+			spawned_arrow.call("_detonate_magic_arrow")
+		player.skill_anim_timer = 0.0; player.pending_skill_id = ""
+		SculptedMeshes.update_magic_bow_visual(player.rig, false, 0.0)
+		PmcState.skill_cooldowns["crimson_vortex"] = 0.0
+
+		# Verify Riposte is strictly under [F] and NOT [E]
+		var b_rip_chk: DmcToiletEnemy3D = wave_dir.active_enemies[wave_dir.active_enemies.size() - 1]
+		b_rip_chk.is_poise_broken = true
+		player.position = b_rip_chk.global_position + Vector3(0.0, 0.0, 1.8)
+		player.active_move = ""
+		PmcState.dt_active = false; PmcState.dt_gauge = PmcState.max_dt
+		var ev_e := InputEventKey.new(); ev_e.keycode = KEY_E; ev_e.pressed = true; ev_e.echo = false
+		player._input(ev_e)
+		assert(player.active_move != "critical_riposte", "KEY_E must NOT trigger Riposte — must trigger Kupsztal Trigger only!")
+		assert(PmcState.dt_active, "Expected KEY_E to activate Kupsztal Trigger even near poise-broken enemy")
+		player.dt_transform_timer = 0.0; player.hurt_timer = 0.0
+		PmcState.dt_active = false; PmcState.emit_signal("dt_changed", false)
+		b_rip_chk.is_poise_broken = false
+
+		# Test remaining epic shop skills execute cleanly
+		for epic_id in ["dimension_rend", "abyss_rain", "apocalypse_judgment"]:
 			player._release_skill_effect(epic_id)
 		player.action_trickster_dash(true)
 		assert(player.is_dodging and player.dodge_is_roll, "Expected Dodge Roll")

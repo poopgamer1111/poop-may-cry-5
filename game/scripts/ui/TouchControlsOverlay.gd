@@ -419,7 +419,7 @@ func _process(delta: float) -> void:
 			var rip := player_ref.get_riposte_target()
 			if rip != null:
 				btn_context.visible = true
-				btn_context.lbl.text = "[E] EGZEKUCJA!"
+				btn_context.lbl.text = "[F] EGZEKUCJA!"
 			elif player_ref.is_near_statue():
 				btn_context.visible = true
 				btn_context.lbl.text = "[E] POSĄG BOSKOŚCI"

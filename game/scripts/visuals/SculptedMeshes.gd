@@ -294,6 +294,11 @@ static func create_hero_rig(mats: Dictionary) -> Dictionary:
 	var blade_l_hilt := Marker3D.new(); blade_l_hilt.position = Vector3(0, 0.18, 0); dual_l.add_child(blade_l_hilt)
 	var blade_l_tip := Marker3D.new(); blade_l_tip.position = Vector3(0, 1.15, 0); dual_l.add_child(blade_l_tip)
 
+	var magic_bow: Dictionary = create_magic_bow_prop(mats)
+	(magic_bow["root"] as Node3D).position = Vector3(0.0, -0.02, -0.06)
+	(magic_bow["root"] as Node3D).rotation_degrees = Vector3(0.0, 0.0, 0.0)
+	wrist_l.add_child(magic_bow["root"])
+
 	var shoulder_r := Node3D.new(); shoulder_r.name = "ShoulderR"; shoulder_r.position = Vector3(0.255, 0.24, 0); chest.add_child(shoulder_r)
 	_add_glb(shoulder_r, "res://assets/models/hero_pauldron.glb", mats["bronze_ornate"], Vector3.ZERO, Vector3(0, 0, -16))
 	_add_glb(shoulder_r, "res://assets/models/hero_limb.glb", mats["coat_leather"])
@@ -359,8 +364,152 @@ static func create_hero_rig(mats: Dictionary) -> Dictionary:
 		"blade_hilt": dual_r_hilt, "blade_tip": dual_r_tip, "blade_light": blade_light,
 		"dual_r_hilt": dual_r_hilt, "dual_r_tip": dual_r_tip,
 		"blade_l_hilt": blade_l_hilt, "blade_l_tip": blade_l_tip,
+		"magic_bow": magic_bow,
 		"dt_aura": dt_aura, "wing_l": wing_l, "wing_r": wing_r,
 	}
+
+static func create_magic_bow_prop(mats: Dictionary) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "MagicBowProp"
+	root.visible = false
+
+	var mat_limb := StandardMaterial3D.new()
+	mat_limb.albedo_color = Color("#FF2442")
+	mat_limb.emission_enabled = true
+	mat_limb.emission = Color("#FF2442")
+	mat_limb.emission_energy_multiplier = 3.2
+	mat_limb.metallic = 0.65
+	mat_limb.roughness = 0.22
+
+	var mat_gold := mats.get("bronze_ornate") as Material
+	if mat_gold == null:
+		mat_gold = mat_limb
+
+	var mat_str := StandardMaterial3D.new()
+	mat_str.albedo_color = Color("#FFE8A6")
+	mat_str.emission_enabled = true
+	mat_str.emission = Color("#FFD468")
+	mat_str.emission_energy_multiplier = 4.6
+
+	var mat_arrow := StandardMaterial3D.new()
+	mat_arrow.albedo_color = Color("#FFF4CC")
+	mat_arrow.emission_enabled = true
+	mat_arrow.emission = Color("#FF4A18")
+	mat_arrow.emission_energy_multiplier = 5.0
+
+	# Crystal riser grip
+	var riser := MeshInstance3D.new()
+	var rm := BoxMesh.new(); rm.size = Vector3(0.06, 0.28, 0.08)
+	riser.mesh = rm; riser.material_override = mat_gold
+	root.add_child(riser)
+
+	# Upper and lower glowing arcane limbs curving back (+Z)
+	for s in [-1.0, 1.0]:
+		var limb1 := MeshInstance3D.new()
+		var cm1 := CylinderMesh.new(); cm1.top_radius = 0.028; cm1.bottom_radius = 0.042; cm1.height = 0.56; cm1.radial_segments = 10
+		limb1.mesh = cm1; limb1.material_override = mat_limb
+		limb1.position = Vector3(0.0, s * 0.36, 0.09)
+		limb1.rotation_degrees = Vector3(s * -24.0, 0.0, 0.0)
+		root.add_child(limb1)
+
+		var limb2 := MeshInstance3D.new()
+		var cm2 := CylinderMesh.new(); cm2.top_radius = 0.014; cm2.bottom_radius = 0.028; cm2.height = 0.44; cm2.radial_segments = 10
+		limb2.mesh = cm2; limb2.material_override = mat_gold
+		limb2.position = Vector3(0.0, s * 0.72, 0.26)
+		limb2.rotation_degrees = Vector3(s * -42.0, 0.0, 0.0)
+		root.add_child(limb2)
+
+	# Two-part luminous bowstring (pivots toward the drawn arrow nock!)
+	var string_top := MeshInstance3D.new()
+	var st_m := CylinderMesh.new(); st_m.top_radius = 0.009; st_m.bottom_radius = 0.009; st_m.height = 0.88
+	string_top.mesh = st_m; string_top.material_override = mat_str
+	string_top.position = Vector3(0.0, 0.44, 0.42)
+	root.add_child(string_top)
+
+	var string_bot := MeshInstance3D.new()
+	var sb_m := CylinderMesh.new(); sb_m.top_radius = 0.009; sb_m.bottom_radius = 0.009; sb_m.height = 0.88
+	string_bot.mesh = sb_m; string_bot.material_override = mat_str
+	string_bot.position = Vector3(0.0, -0.44, 0.42)
+	root.add_child(string_bot)
+
+	# Oversized glowing arcane arrow (points forward along -Z)
+	var arrow_node := Node3D.new()
+	arrow_node.position = Vector3(0.0, 0.0, -0.10)
+	root.add_child(arrow_node)
+
+	var shaft := MeshInstance3D.new()
+	var sh_m := CylinderMesh.new(); sh_m.top_radius = 0.022; sh_m.bottom_radius = 0.022; sh_m.height = 1.48; sh_m.radial_segments = 10
+	shaft.mesh = sh_m; shaft.material_override = mat_arrow
+	shaft.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	arrow_node.add_child(shaft)
+
+	var head_m := MeshInstance3D.new()
+	var cone := CylinderMesh.new(); cone.top_radius = 0.004; cone.bottom_radius = 0.11; cone.height = 0.34; cone.radial_segments = 8
+	head_m.mesh = cone; head_m.material_override = mat_str
+	head_m.position = Vector3(0.0, 0.0, -0.82)
+	head_m.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	arrow_node.add_child(head_m)
+
+	var bow_light := OmniLight3D.new()
+	bow_light.position = Vector3(0.0, 0.0, -0.35)
+	bow_light.light_color = Color("#FF4628")
+	bow_light.light_energy = 0.0
+	bow_light.omni_range = 6.0
+	root.add_child(bow_light)
+
+	return {"root": root, "string_top": string_top, "string_bot": string_bot, "arrow": arrow_node, "light": bow_light}
+
+static func update_magic_bow_visual(rig: Dictionary, active: bool, prog: float) -> void:
+	if not rig.has("magic_bow"):
+		return
+	var mb: Dictionary = rig["magic_bow"]
+	var root := mb.get("root") as Node3D
+	if root == null:
+		return
+	if not active:
+		root.visible = false
+		if rig.has("dual_l"): (rig["dual_l"] as Node3D).visible = true
+		if rig.has("dual_r"): (rig["dual_r"] as Node3D).visible = true
+		return
+	root.visible = true
+	if rig.has("dual_l"): (rig["dual_l"] as Node3D).visible = false
+	if rig.has("dual_r"): (rig["dual_r"] as Node3D).visible = false
+	var p: float = clampf(prog, 0.0, 1.0)
+	var sc: float = 1.35
+	if p < 0.18:
+		sc = lerpf(0.10, 1.40, 1.0 - pow(1.0 - p / 0.18, 3.0))
+	elif p > 0.84:
+		sc = lerpf(1.35, 0.08, (p - 0.84) / 0.16)
+	root.scale = Vector3(sc, sc, sc)
+
+	var draw_amt: float = 0.0
+	if p >= 0.16 and p < 0.68:
+		var u: float = (p - 0.16) / 0.52
+		draw_amt = 1.0 - pow(1.0 - u, 2.2)
+	elif p >= 0.68:
+		draw_amt = maxf(0.0, 1.0 - (p - 0.68) * 10.0)
+
+	var nock_z: float = 0.42 + draw_amt * 0.56
+	var st_top := mb.get("string_top") as MeshInstance3D
+	var st_bot := mb.get("string_bot") as MeshInstance3D
+	var str_tilt: float = atan2(draw_amt * 0.56, 0.88)
+	if st_top != null:
+		st_top.position.z = lerpf(0.42, (0.42 + nock_z) * 0.5, 1.0)
+		st_top.rotation = Vector3(-str_tilt, 0.0, 0.0)
+	if st_bot != null:
+		st_bot.position.z = lerpf(0.42, (0.42 + nock_z) * 0.5, 1.0)
+		st_bot.rotation = Vector3(str_tilt, 0.0, 0.0)
+
+	var arr := mb.get("arrow") as Node3D
+	if arr != null:
+		arr.visible = (p < 0.69)
+		arr.position.z = -0.10 + draw_amt * 0.58
+		var a_sc: float = 0.85 + draw_amt * 0.35
+		arr.scale = Vector3(a_sc, a_sc, a_sc)
+
+	var bl := mb.get("light") as OmniLight3D
+	if bl != null:
+		bl.light_energy = (1.6 + draw_amt * 3.8) if p < 0.72 else lerpf(3.0, 0.0, (p - 0.72) / 0.28)
 
 static func set_hero_weapon(rig: Dictionary, _wid: String) -> void:
 	if rig.has("dual_r"): (rig["dual_r"] as Node3D).visible = true

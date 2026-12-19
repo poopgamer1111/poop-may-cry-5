@@ -366,7 +366,7 @@ func can_cast_skill(skill_id: String) -> bool:
 func consume_skill_cd(skill_id: String) -> bool:
 	if not can_cast_skill(skill_id): return false
 	var base_cd: float = float(PmcData.SKILLS[skill_id]["cd"])
-	skill_cooldowns[skill_id] = base_cd if skill_id == "claw_waves" else base_cd * (0.80 if dt_active else 1.0)
+	skill_cooldowns[skill_id] = base_cd if skill_id in ["claw_waves", "crimson_vortex"] else base_cd * (0.80 if dt_active else 1.0)
 	return true
 
 func toggle_devil_trigger() -> bool:

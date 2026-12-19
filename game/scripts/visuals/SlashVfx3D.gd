@@ -337,3 +337,135 @@ static func spawn_apocalypse_nova(parent: Node3D, origin: Vector3) -> void:
 	tw.tween_callback(func():
 		if is_instance_valid(root): root.queue_free()
 	)
+
+static func spawn_tornado_vortex(parent: Node3D, pos: Vector3, radius: float = 5.2, duration: float = 1.75) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var root := Node3D.new()
+	root.position = Vector3(pos.x, 0.0, pos.z)
+	parent.add_child(root)
+
+	var ring_mats: Array[StandardMaterial3D] = []
+	var ring_nodes: Array[Node3D] = []
+	var ring_count: int = 7
+	for i in range(ring_count):
+		var frac: float = float(i) / float(ring_count - 1)
+		var r_now: float = lerpf(radius * 0.22, radius * 0.68, frac)
+		var tm := TorusMesh.new()
+		tm.inner_radius = maxf(0.18, r_now - 0.16)
+		tm.outer_radius = r_now + 0.16
+		tm.rings = 26
+		tm.ring_segments = 8
+		var mi := MeshInstance3D.new()
+		mi.mesh = tm
+		var col := Color("#FF3428").lerp(Color("#FFD278"), frac * 0.45)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(col.r, col.g, col.b, 0.50 - frac * 0.14)
+		mat.emission_enabled = true
+		mat.emission = col
+		mat.emission_energy_multiplier = 3.2
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mi.material_override = mat
+		mi.position = Vector3(0.0, 0.35 + frac * 4.4, 0.0)
+		mi.rotation_degrees = Vector3(sin(float(i) * 1.4) * 12.0, float(i) * 52.0, cos(float(i) * 1.2) * 12.0)
+		root.add_child(mi)
+		ring_mats.append(mat)
+		ring_nodes.append(mi)
+
+	# Translucent inner wind funnel cone
+	var cone := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius * 0.58
+	cm.bottom_radius = radius * 0.16
+	cm.height = 4.6
+	cm.radial_segments = 24
+	cm.cap_top = false
+	cm.cap_bottom = false
+	cone.mesh = cm
+	cone.position = Vector3(0.0, 2.5, 0.0)
+	var cmat := StandardMaterial3D.new()
+	cmat.albedo_color = Color(0.95, 0.24, 0.18, 0.14)
+	cmat.emission_enabled = true
+	cmat.emission = Color("#FF4628")
+	cmat.emission_energy_multiplier = 2.4
+	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cone.material_override = cmat
+	root.add_child(cone)
+
+	var ol := OmniLight3D.new()
+	ol.position = Vector3(0.0, 2.4, 0.0)
+	ol.light_color = Color("#FF4628")
+	ol.light_energy = 4.2
+	ol.omni_range = radius * 2.2
+	root.add_child(ol)
+
+	spawn_shockwave(parent, root.position, radius, Color("#FF4628"))
+	spawn_hit_sparks(parent, root.position + Vector3(0.0, 1.4, 0.0), Color("#FFA848"), 28)
+
+	var tw: Tween = parent.create_tween()
+	tw.tween_method(func(v: float):
+		if not is_instance_valid(root): return
+		root.rotation.y = v * TAU * 4.5
+		var fade: float = clampf((1.0 - v) * 3.2, 0.0, 1.0)
+		var sc_xz: float = lerpf(0.75, 1.18, sin(v * PI))
+		root.scale = Vector3(sc_xz, 1.0, sc_xz)
+		cmat.albedo_color.a = 0.14 * fade
+		ol.light_energy = 4.2 * fade
+		for j in range(ring_mats.size()):
+			var base_a: float = 0.50 - (float(j) / float(ring_mats.size() - 1)) * 0.14
+			ring_mats[j].albedo_color.a = base_a * fade
+			ring_nodes[j].position.y += 0.012
+	, 0.0, 1.0, duration)
+	tw.tween_callback(func():
+		if is_instance_valid(root): root.queue_free()
+	)
+
+static func spawn_magic_arrow_explosion(parent: Node3D, pos: Vector3, radius: float = 7.2) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var root := Node3D.new()
+	root.position = pos
+	parent.add_child(root)
+
+	var sph := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.0; sm.height = 2.0; sm.radial_segments = 24; sm.rings = 16
+	sph.mesh = sm
+	var smat := StandardMaterial3D.new()
+	smat.albedo_color = Color(1.0, 0.82, 0.45, 0.78)
+	smat.emission_enabled = true; smat.emission = Color("#FF6A18"); smat.emission_energy_multiplier = 4.4
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sph.material_override = smat
+	root.add_child(sph)
+
+	var outer := MeshInstance3D.new()
+	var om := SphereMesh.new()
+	om.radius = 1.2; om.height = 2.4; om.radial_segments = 24; om.rings = 16
+	outer.mesh = om
+	var omat := StandardMaterial3D.new()
+	omat.albedo_color = Color(0.95, 0.14, 0.24, 0.36)
+	omat.emission_enabled = true; omat.emission = Color("#FF1E38"); omat.emission_energy_multiplier = 3.4
+	omat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	outer.material_override = omat
+	root.add_child(outer)
+
+	var ol := OmniLight3D.new()
+	ol.light_color = Color("#FF6824"); ol.light_energy = 7.0; ol.omni_range = radius * 2.5
+	root.add_child(ol)
+
+	var ground_p := Vector3(pos.x, 0.0, pos.z)
+	spawn_shockwave(parent, ground_p, radius, Color("#FF2A24"))
+	spawn_shockwave(parent, ground_p + Vector3(0.0, 0.45, 0.0), radius * 0.72, Color("#FFE082"))
+	spawn_ground_crater(parent, ground_p, radius * 0.85, Color("#E03418"))
+	spawn_hit_sparks(parent, pos, Color("#FFE082"), 36)
+
+	var tw: Tween = parent.create_tween()
+	tw.tween_property(sph, "scale", Vector3(radius * 0.62, radius * 0.62, radius * 0.62), 0.34).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(outer, "scale", Vector3(radius * 0.92, radius * 0.92, radius * 0.92), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(smat, "albedo_color:a", 0.0, 0.38)
+	tw.parallel().tween_property(omat, "albedo_color:a", 0.0, 0.44)
+	tw.parallel().tween_property(ol, "light_energy", 0.0, 0.46)
+	tw.tween_callback(func():
+		if is_instance_valid(root): root.queue_free()
+	)

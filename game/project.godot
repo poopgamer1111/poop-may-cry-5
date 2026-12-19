@@ -1,0 +1,57 @@
+; Engine configuration file.
+; Best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Poop May Cry 5"
+config/description="POOP MAY CRY 5: Kupsztal Trigger — Slasher 3D w stylu DMC5 na silniku Godot 4.4 Forward+ Vulkan."
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+config/icon="res://assets/textures/icon.png"
+
+[autoload]
+
+PmcData="*res://scripts/autoload/PmcData.gd"
+AudioManager="*res://scripts/autoload/AudioManager.gd"
+SaveManager="*res://scripts/autoload/SaveManager.gd"
+PmcState="*res://scripts/autoload/PmcState.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/mode=2
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[gui]
+
+theme/custom_font="res://assets/fonts/GameFont.ttf"
+
+[layer_names]
+
+3d_physics/layer_1="World"
+3d_physics/layer_2="PlayerBody"
+3d_physics/layer_3="EnemyBody"
+3d_physics/layer_4="PlayerHitbox"
+3d_physics/layer_5="PlayerHurtbox"
+3d_physics/layer_6="EnemyHurtbox"
+3d_physics/layer_7="EnemyHitbox"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=2

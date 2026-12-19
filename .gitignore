@@ -1,0 +1,13 @@
+# Godot 4 cache & import artifacts
+game/.godot/
+.godot/
+
+# Exported binaries (published via GitHub Releases)
+builds/
+
+# Logs, temp files, OS junk
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini

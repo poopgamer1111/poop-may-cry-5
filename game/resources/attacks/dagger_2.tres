@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/AttackData.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+name = "Lewy Kieł"
+damage = 27.0
+windup_time = 0.08
+active_time = 0.07
+recovery_time = 0.14
+hitstop_duration = 0.045
+knockback_force = 0.0
+shake_trauma = 0.19
+animation_name = &"dagger_2"
+combo_cancel_ratio = 0.25
+dodge_cancel_ratio = 0.35

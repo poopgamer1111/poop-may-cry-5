@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/AttackData.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+name = "Wir Ostrzy"
+damage = 38.0
+windup_time = 0.10
+active_time = 0.09
+recovery_time = 0.17
+hitstop_duration = 0.056
+knockback_force = 0.0
+shake_trauma = 0.30
+animation_name = &"dagger_4"
+combo_cancel_ratio = 0.30
+dodge_cancel_ratio = 0.40

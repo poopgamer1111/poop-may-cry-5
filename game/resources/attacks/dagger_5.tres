@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/AttackData.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+name = "Rozprucie Cienia"
+damage = 54.0
+windup_time = 0.13
+active_time = 0.10
+recovery_time = 0.22
+hitstop_duration = 0.064
+knockback_force = 0.0
+shake_trauma = 0.42
+animation_name = &"dagger_5"
+combo_cancel_ratio = 0.40
+dodge_cancel_ratio = 0.42
